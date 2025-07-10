@@ -42,7 +42,7 @@ export class ReportCreateComponent implements OnInit {
     this.reportService.createReport(report, this.token).subscribe(() => {
       this.router.navigate(['/detailHouse', this.idHouse]).then()
       this.notificationService
-        .createNotification(this.idHouse, this.idUserLogin, ActionNotification.reportHouse, this.token)
+        .createNotification(this.idHouse, this.idUserLogin, ActionNotification.reportHouse, this.token, 0)
         .subscribe()
     }, errorObject => {
       this.messageError = errorObject.error.message

@@ -128,7 +128,7 @@ export class HouseDetailComponent implements OnInit {
     this.commentService.createComment(comment, this.token).subscribe(() => {
       this.getAllCommentByHouseId(0, 10);
       this.notificationService
-        .createNotification(this.idHouse, this.idUser, ActionNotification.createComment, this.token)
+        .createNotification(this.idHouse, this.idUser, ActionNotification.createComment, this.token, 0)
         .subscribe(() => {
         })
     })

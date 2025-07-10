@@ -65,6 +65,9 @@ export class TransactionalDetailComponent implements OnInit {
   hostCancel() {
     this.transactionalService.updateTransactional(this.idTransactional, "CANCELED", this.token).subscribe(rs => {
       this.transactional = rs;
+      this.notificationService
+        .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, this.token, this.transactional?.idUserGuest)
+        .subscribe()
     })
   }
 
@@ -89,7 +92,7 @@ export class TransactionalDetailComponent implements OnInit {
   cancelRental() {
     this.transactionalService.cancelRental(this.idTransactional, this.idUserLogin, this.token).subscribe(() => {
       this.notificationService
-        .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, this.token)
+        .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, this.token, 0)
         .subscribe()
       getSnackbar()
       this.getDetailTransactional();

@@ -61,7 +61,7 @@ export class TransactionalCreateComponent implements OnInit {
     this.transactionalService.createTransactional(transactional, this.token).subscribe(rs => {
       this.transactional = rs
       this.notificationService
-        .createNotification(this.idHouse, this.idUserLogin, ActionNotification.createTransactional, this.token)
+        .createNotification(this.idHouse, this.idUserLogin, ActionNotification.createTransactional, this.token, 0)
         .subscribe()
       setTimeout(() => {
         this.router.navigate(['/detailTransactional', this.transactional?.id]).then()
