@@ -59,7 +59,12 @@ export class TransactionalDetailComponent implements OnInit {
   updateTransactional() {
     this.transactionalService.updateTransactional(this.idTransactional, "CONFIRM", this.token).subscribe(rs => {
       this.transactional = rs;
-      this.updateStatusHouse(this.transactional?.idHouse);
+    })
+  }
+
+  hostCancel() {
+    this.transactionalService.updateTransactional(this.idTransactional, "CANCELED", this.token).subscribe(rs => {
+      this.transactional = rs;
     })
   }
 

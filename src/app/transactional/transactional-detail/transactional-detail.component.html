@@ -4,11 +4,6 @@
   <span tooltip="Quay lại" [routerLink]="['/detailHouse', house?.id]" style="font-size: 35px; cursor: pointer;"
         class="material-icons hoverYellowColor">arrow_back</span>
   <hr style="margin-top: 0px">
-  <div class="row" *ngIf="house?.idUser == idUserLogin && transactional?.status == 'PROCESSING'">
-    <div style="margin-left: 15px; margin-bottom: 10px">
-      <button (click)="updateTransactional()" type="button" class="btn btn-info">Xác nhận</button>
-    </div>
-  </div>
   <div class="row">
     <div class="col-6">
       <img style="width: 100%; border-radius: 5px; height: 400px" src="{{house?.image}}">
@@ -17,6 +12,17 @@
           <div *ngIf="messageError != null" class="alert alert-danger" role="alert">
             {{messageError}}
           </div>
+        </div>
+      </div>
+      <div class="row" *ngIf="house?.idUser == idUserLogin && transactional?.status == 'PROCESSING'"
+           style="margin-bottom: 15px">
+        <div class="col-6">
+          <div>
+            <button (click)="updateTransactional()" type="button" class="btn btn-info">Xác nhận</button>
+          </div>
+        </div>
+        <div class="col-6" align="right">
+          <button (click)="hostCancel()" type="button" class="btn btn-info">Hủy cho thuê</button>
         </div>
       </div>
       <div class="row" *ngIf="transactional?.idUserGuest == idUserLogin" style="margin-top: 10px; margin-bottom: 10px">

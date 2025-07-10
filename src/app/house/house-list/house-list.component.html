@@ -5,12 +5,16 @@
     <div class="col-3"></div>
     <div class="col-6">
       <div class="input-group mb-3" style="border: 1px solid; border-radius: 5px">
+        <sub tooltip="Sắp xếp theo giá tăng dần"><span (click)="getAllHousePage(0, 10, 'price', 'asc');" style="margin-top: 3px"
+                    class="material-icons cursorTag hoverYellowColor">keyboard_double_arrow_up</span></sub>
+        <sub tooltip="Sắp xếp theo giá giảm dần"><span (click)="getAllHousePage(0, 10, 'price', 'desc');" style="margin-top: 3px"
+                    class="material-icons cursorTag hoverYellowColor">keyboard_double_arrow_down</span></sub>
         <input id="search" style="background-color: whitesmoke" type="text" class="form-control"
-               placeholder="Tìm kiếm nhà theo địa chỉ..."
+               placeholder="Tìm kiếm nhà theo địa chỉ, giá tiền..."
                aria-label="Recipient's username"
                aria-describedby="basic-addon2">
         <div class="input-group-append">
-          <button (click)="getAllHousePage(0, 10)" class="btn btn-outline-secondary" type="button">
+          <button (click)="getAllHousePage(0, 10, '', '')" class="btn btn-outline-secondary" type="button">
             <sub><span style="font-size: 18px" class="material-icons">search</span></sub>
             Tìm kiếm
           </button>

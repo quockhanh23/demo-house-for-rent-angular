@@ -15,8 +15,9 @@ export class HouseService {
   constructor(private http: HttpClient) {
   }
 
-  getAllHousePage(page: any, size: any, searchText: string): Observable<Page> {
-    return this.http.get<Page>(API_URL + `/getAllPage?page=${page}&size=${size}&searchText=${searchText}`)
+  getAllHousePage(page: any, size: any, sortBy: any, direction: any, searchText: string): Observable<Page> {
+    return this.http.get<Page>(API_URL +
+      `/getAllPage?page=${page}&size=${size}&sortBy=${sortBy}&direction=${direction}&searchText=${searchText}`)
   }
 
   getAllHouseOfUser(page: any, size: any, idUser: string): Observable<Page> {

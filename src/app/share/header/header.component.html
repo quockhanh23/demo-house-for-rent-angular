@@ -1,7 +1,8 @@
 <div style="background-color: #3f6ba4; height: 100px;">
   <div class="row">
     <div class="col-2" style="height: 100px">
-      <img style="width: 200px; height: 100%; padding-right: 10px" src="../../../assets/images/logo2.png">
+      <img [routerLink]="['/']" class="cursorTag" style="width: 200px; height: 100%; padding-right: 10px"
+           src="../../../assets/images/logo2.png">
     </div>
     <div class="col-6">
      <span tooltip="Quản lý chi tiết" *ngIf="isAdmin" [routerLink]="['/adminPage']"
@@ -23,9 +24,9 @@
               <sup><sup><sup><span style="font-size: 10px">{{count}}</span></sup></sup></sup>
               <div class="dropdown-menu">
                 <div class="row" style="margin-left: 5px">
-                 <div class="col-12" *ngIf="notifications?.length == 0">
-                   <b class="dropdown-item">Không có thông báo</b>
-                 </div>
+                  <div class="col-12" *ngIf="notifications?.length == 0">
+                    <b class="dropdown-item">Không có thông báo</b>
+                  </div>
                   <div class="col-6" *ngIf="notifications?.length != 0">
                     <b class="cursorTag hoverYellowColor" (click)="updateAllNotification('Y')">Đọc tất cả</b>
                   </div>

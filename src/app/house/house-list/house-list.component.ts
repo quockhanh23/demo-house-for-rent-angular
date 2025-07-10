@@ -4,6 +4,7 @@ import {Page} from "../../model/page";
 import {CountAddress} from "../../model/count-address";
 import {House} from "../../model/house";
 import {messageSuccess} from "../../app.component";
+import {environment} from "../../../environments/environment";
 
 @Component({
   selector: 'app-house-list',
@@ -23,19 +24,30 @@ export class HouseListComponent implements OnInit {
   nextPageNumber?: number = 3;
   size?: number = 0;
   title = "Danh sách nhà cho thuê"
+  sortByValue = ""
+  directionValue = ""
 
   constructor(private houseService: HouseService) {
   }
 
   ngOnInit(): void {
-    this.getAllHousePage(0, 10);
+    this.getAllHousePage(0, 10, "", "");
     this.getAllDistrictAndCount();
     this.getTopMostExpensive();
+    environment.previousUrl = window.location.pathname;
   }
 
-  getAllHousePage(page: any, size: any) {
+  getAllHousePage(page: any, size: any, sortBy: any, direction: any) {
+    this.sortByValue = sortBy;
+    this.directionValue = direction;
+    if (this.sortByValue != '') {
+      sortBy = this.sortByValue
+    }
+    if (this.directionValue != '') {
+      direction = this.directionValue
+    }
     let search = (document.getElementById("search") as HTMLSelectElement).value;
-    this.houseService.getAllHousePage(page, size, search).subscribe(rs => {
+    this.houseService.getAllHousePage(page, size, sortBy, direction, search).subscribe(rs => {
       this.page = rs;
       this.size = this.page.content?.length
       if (this.page.content != null) {
@@ -79,7 +91,7 @@ export class HouseListComponent implements OnInit {
     if (this.currentPage != null && this.currentPage > 0) {
       this.currentPage--;
       this.currentPageAddOne = this.currentPage + 1
-      this.getAllHousePage(this.currentPage, 10);
+      this.getAllHousePage(this.currentPage, 10, this.sortByValue, this.directionValue);
       if (this.currentPage == 0 || this.currentPage == 1) {
         this.currentNumber = 2
         this.previousPageNumber = 1
@@ -99,7 +111,7 @@ export class HouseListComponent implements OnInit {
       * this.page?.page?.number < this.page?.page?.totalElements) {
       this.currentPage++;
       this.currentPageAddOne = this.currentPage + 1
-      this.getAllHousePage(this.currentPage, 10);
+      this.getAllHousePage(this.currentPage, 10, this.sortByValue, this.directionValue);
       this.currentNumber = this.currentPage + 1
       this.previousPageNumber = this.currentPage
       this.nextPageNumber = this.currentPage + 2
