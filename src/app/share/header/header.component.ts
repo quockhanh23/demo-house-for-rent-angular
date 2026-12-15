@@ -38,7 +38,8 @@ export class HeaderComponent implements OnInit {
   getAllNotificationByIdUser() {
     this.notificationService.getAllNotificationByIdUser(this.idUser, this.token).subscribe(rs => {
       this.notifications = rs
-      this.count = this.notifications.length
+      // Chỉ đếm thông báo chưa đọc (status "N"), không tính thông báo đã xem
+      this.count = (this.notifications ?? []).filter((n: any) => n?.status !== "Y").length
     }, error => {
       checkTokenValid(error, this.router);
     })

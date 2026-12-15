@@ -57,18 +57,24 @@ export class TransactionalDetailComponent implements OnInit {
   }
 
   updateTransactional() {
-    this.transactionalService.updateTransactional(this.idTransactional, "CONFIRM", this.token).subscribe(rs => {
-      this.transactional = rs;
-    })
+    this.messageError = undefined
+    this.transactionalService.updateTransactional(this.idTransactional, "CONFIRM", this.token).subscribe(() => {
+      this.getDetailTransactional();
+    }, error => this.showError(error))
   }
 
   hostCancel() {
+    this.messageError = undefined
     this.transactionalService.updateTransactional(this.idTransactional, "CANCELED", this.token).subscribe(rs => {
-      this.transactional = rs;
       this.notificationService
-        .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, this.token, this.transactional?.idUserGuest)
+        .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, this.token, rs?.idUserGuest)
         .subscribe()
-    })
+      this.getDetailTransactional();
+    }, error => this.showError(error))
+  }
+
+  private showError(error: any) {
+    this.messageError = error?.error?.message ?? "Có lỗi xảy ra, vui lòng thử lại"
   }
 
   updateStatusHouse(idHouse: any) {
@@ -102,16 +108,18 @@ export class TransactionalDetailComponent implements OnInit {
   }
 
   checkIn() {
-    this.transactionalService.checkIn(this.idTransactional, this.idUserLogin, this.token).subscribe(rs => {
-      this.transactional = rs
-    })
+    this.messageError = undefined
+    this.transactionalService.checkIn(this.idTransactional, this.idUserLogin, this.token).subscribe(() => {
+      this.getDetailTransactional();
+    }, error => this.showError(error))
   }
 
   checkOut() {
+    this.messageError = undefined
     this.transactionalService.updateTransactional(this.idTransactional, "COMPLETED", this.token)
-      .subscribe(rs => {
-        this.transactional = rs
-      })
+      .subscribe(() => {
+        this.getDetailTransactional();
+      }, error => this.showError(error))
   }
 
   checkCancelRental() {

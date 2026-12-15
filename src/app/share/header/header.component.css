@@ -1,0 +1,140 @@
+.app-header {
+  background: linear-gradient(90deg, #1d4f86 0%, #2563a6 55%, #2f74bf 100%);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, .18);
+  position: relative;
+  z-index: 10;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  height: 68px;
+}
+
+/* Logo + tên */
+.brand {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  margin-right: 28px;
+}
+
+.logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+}
+
+.logo {
+  width: 38px;
+  height: auto;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  margin-left: 10px;
+  line-height: 1.2;
+}
+
+.brand-name {
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.brand-sub {
+  color: rgba(255, 255, 255, .7);
+  font-size: 12px;
+}
+
+/* Menu điều hướng */
+.main-nav {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.nav-link-h {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  margin-right: 4px;
+  border-radius: 8px;
+  color: rgba(255, 255, 255, .85);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.nav-link-h .material-icons {
+  font-size: 19px;
+  margin-right: 6px;
+}
+
+.nav-link-h:hover {
+  background-color: rgba(255, 255, 255, .12);
+  color: #fff;
+}
+
+.nav-link-h.active {
+  background-color: rgba(255, 255, 255, .18);
+  color: #fff;
+}
+
+/* Cụm bên phải */
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.header-actions > * + * {
+  margin-left: 8px;
+}
+
+.btn-ghost {
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, .55);
+}
+
+.btn-ghost:hover {
+  color: #1d4f86;
+  background: #fff;
+  border-color: #fff;
+}
+
+.icon-circle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color .15s ease;
+}
+
+.icon-circle:hover {
+  background: rgba(255, 255, 255, .22);
+}
+
+.icon-circle:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .3);
+}
+
+.icon-circle .material-icons {
+  font-size: 21px;
+}

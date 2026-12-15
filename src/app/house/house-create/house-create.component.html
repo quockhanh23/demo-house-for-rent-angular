@@ -1,144 +1,119 @@
 <app-header></app-header>
 <app-title [message]="title"></app-title>
-<div class="container" style="margin-top: 10px; margin-bottom: 10px">
-    <span tooltip="Quay lại" [routerLink]="['/detailUser', idUser]" style="font-size: 35px; cursor: pointer;"
-          class="material-icons hoverYellowColor">arrow_back</span>
-  <div style="background-color: whitesmoke">
+<div class="container plain">
+  <a class="back-link" [routerLink]="['/detailUser', idUser]"><span class="material-icons">arrow_back</span>Trang cá nhân</a>
+
+  <form [formGroup]="houseForm" (ngSubmit)="createHouse()">
     <div class="row">
-      <div class="col-7">
-        <form [formGroup]="houseForm" (ngSubmit)="createHouse()">
-          <div style="margin-left: 10px">
-            <div class="row align-items-center">
-              <div class="col mt-4">
-                <label>Tiêu đề <span style="color: red">*</span>:</label>
-                <input formControlName="title" class="form-control" placeholder="Tiêu đề">
-                <span style="font-size: 13px">Tối đa 100 kí tự</span>
-              </div>
+      <div class="col-8">
+        <div class="panel">
+          <div class="panel-head"><h5 class="panel-title"><span class="material-icons">edit_note</span>Thông tin cơ bản</h5></div>
+          <div class="form-grid">
+            <div class="field span-4">
+              <label>Tiêu đề <span class="req">*</span></label>
+              <input formControlName="title" class="form-control" placeholder="VD: Cho thuê nhà 3 tầng gần hồ Hoàn Kiếm">
+              <span class="hint">Tối đa 100 kí tự</span>
             </div>
-            <div class="row align-items-center">
-              <div class="col mt-4">
-                <label>Địa chỉ <span style="color: red">*</span>:</label>
-                <input formControlName="address" class="form-control" placeholder="Địa chỉ">
-                <span style="font-size: 13px">Tối đa 500 kí tự</span>
-              </div>
+            <div class="field span-4">
+              <label>Địa chỉ <span class="req">*</span></label>
+              <input formControlName="address" class="form-control" placeholder="Số nhà, tên đường">
+              <span class="hint">Tối đa 500 kí tự</span>
             </div>
-            <div class="row align-items-center">
-              <div class="col mt-4">
-                <label>Mô tả:</label>
-                <textarea formControlName="description" class="form-control" placeholder="Mô tả"></textarea>
-                <span style="font-size: 13px">Tối đa 500 kí tự</span>
-              </div>
-            </div>
-            <div class="row align-items-center">
-              <div class="col mt-4">
-                <label>Giá tiền: (VNĐ)</label>
-                <input formControlName="price" type="number" class="form-control" placeholder="Giá tiền">
-              </div>
-              <div class="col mt-4">
-                <label>Số phòng ngủ:</label>
-                <input formControlName="numberOfBedrooms" type="number" class="form-control" placeholder="Số phòng ngủ"
-                       onkeydown="javascript: return ['Backspace','Delete','ArrowLeft','ArrowRight']
-               .includes(event.code) ? true : !isNaN(Number(event.key)) && event.code!=='Space'"/>
-              </div>
-              <div class="col mt-4">
-                <label>Số phòng tắm:</label>
-                <input formControlName="numberOfBathrooms" type="number" class="form-control" placeholder="Số phòng tắm"
-                       onkeydown="javascript: return ['Backspace','Delete','ArrowLeft','ArrowRight']
-               .includes(event.code) ? true : !isNaN(Number(event.key)) && event.code!=='Space'"/>
-              </div>
-              <div class="col mt-4">
-                <label>Diện tích: (M<sup>2</sup>)</label>
-                <input formControlName="acreage" type="number" class="form-control" placeholder="Diện tích ">
-              </div>
-            </div>
-            <div class="row" style="margin-top: 10px">
-              <div class="col mt-4">
-                <fieldset>
-                  <label>Nhà vườn:</label>
-                  <div>
-                    <input type="radio" id="huey" name="drone" value="true"/>
-                    <label for="huey">&nbsp;Có</label>
-                  </div>
-                  <div>
-                    <input type="radio" id="dewey" name="drone" value="false" checked/>
-                    <label for="dewey">&nbsp;Không</label>
-                  </div>
-                </fieldset>
-              </div>
-              <div class="col mt-4">
-                <label>Thể loại:</label>
-                <div align="right">
-                  <select name="sources" id="category" class="custom-select sources">
-                    <div *ngFor="let category of categories">
-                      <option value="{{category?.id}}">{{category?.name}}</option>
-                    </div>
-                  </select>
-                </div>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-3">
-                <button style="margin-bottom: 10px; margin-top: 20px" class="btn btn-primary" type="submit">Đăng tin
-                </button>
-              </div>
-              <div class="col-9">
-                <div *ngIf="messageError != null" class="alert alert-danger" role="alert">
-                  {{messageError}}
-                </div>
-                <div *ngIf="messageErrorImage != null" class="alert alert-danger" role="alert">
-                  {{messageErrorImage}}
-                </div>
-              </div>
-            </div>
-          </div>
-        </form>
-      </div>
-      <div class="col-5">
-        <div class="row">
-          <div class="col-12">
-            <div style="margin-top: 35px">
-              <h6 style="margin-top: 10px">Tỉnh/Thành Phố *</h6>
-              <select style="width: 200px" id="1" [(ngModel)]="selectedProvince"
-                      (ngModelChange)="getAllDistrictByIdProvince();">
-                <div *ngFor="let p of responseDataProvince?.data as i">
-                  <option [value]="p?.id">{{p?.name}}</option>
-                </div>
-              </select>
-              <br>
-              <h6 style="margin-top: 10px">Quận/Huyện *</h6>
-              <select style="width: 200px" id="2" [(ngModel)]="selectedDistrict"
-                      (ngModelChange)="getAllWardsByIdDistrict()">
-                <div *ngFor="let p of responseDataDistrict?.data as i">
-                  <option [value]="p?.id">{{p?.name}}</option>
-                </div>
-              </select>
-              <br>
-              <h6 style="margin-top: 10px">Phường/Xã *</h6>
-              <select style="width: 200px" id="3">
-                <div *ngFor="let p of responseDataWards?.data as i">
-                  <option [value]="p?.id">{{p?.name}}</option>
-                </div>
-              </select>
-              <br>
+            <div class="field span-4">
+              <label>Mô tả</label>
+              <textarea formControlName="description" class="form-control" rows="4" placeholder="Mô tả ngắn về ngôi nhà"></textarea>
+              <span class="hint">Tối đa 500 kí tự</span>
             </div>
           </div>
         </div>
-        <div class="row" style="margin-top: 20px; margin-right: 5px">
-          <div class="col-12">
-            <input type="file" (change)="selectFile($event)" id="actual-btn" hidden/>
-            <label class="hoverYellowColor cursorTag" for="actual-btn">
-              <sub>
-                <span style="font-size: 30px" class="material-icons">file_upload</span>
-              </sub>
-            </label>
-            <sup><span style="font-size: 17px" *ngIf="value == null">&nbsp;Không có ảnh nào được chọn</span></sup>
-            <img style="width: 100%; height: 300px; border-radius: 5px" *ngIf="value != null" src="{{value}}">
+
+        <div class="panel">
+          <div class="panel-head"><h5 class="panel-title"><span class="material-icons">home_work</span>Đặc điểm</h5></div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Giá thuê (đ/tháng)</label>
+              <input formControlName="price" type="number" class="form-control" placeholder="Giá tiền">
+            </div>
+            <div class="field">
+              <label>Diện tích (m²)</label>
+              <input formControlName="acreage" type="number" class="form-control" placeholder="Diện tích">
+            </div>
+            <div class="field">
+              <label>Số phòng ngủ</label>
+              <input formControlName="numberOfBedrooms" type="number" class="form-control" placeholder="Phòng ngủ"
+                     onkeydown="javascript: return ['Backspace','Delete','ArrowLeft','ArrowRight']
+               .includes(event.code) ? true : !isNaN(Number(event.key)) && event.code!=='Space'"/>
+            </div>
+            <div class="field">
+              <label>Số phòng tắm</label>
+              <input formControlName="numberOfBathrooms" type="number" class="form-control" placeholder="Phòng tắm"
+                     onkeydown="javascript: return ['Backspace','Delete','ArrowLeft','ArrowRight']
+               .includes(event.code) ? true : !isNaN(Number(event.key)) && event.code!=='Space'"/>
+            </div>
+            <div class="field span-2">
+              <label>Nhà vườn</label>
+              <div class="choice">
+                <label for="huey"><input type="radio" id="huey" name="drone" value="true"/>Có</label>
+                <label for="dewey"><input type="radio" id="dewey" name="drone" value="false" checked/>Không</label>
+              </div>
+            </div>
+            <div class="field span-2">
+              <label for="category">Thể loại</label>
+              <select name="sources" id="category" class="custom-select">
+                <option *ngFor="let category of categories" value="{{category?.id}}">{{category?.name}}</option>
+              </select>
+            </div>
           </div>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="panel">
+          <div class="panel-head"><h5 class="panel-title"><span class="material-icons">place</span>Khu vực</h5></div>
+          <div class="field" style="margin-bottom: 12px">
+            <label for="1">Tỉnh/Thành phố <span class="req">*</span></label>
+            <select class="custom-select" id="1" [(ngModel)]="selectedProvince" [ngModelOptions]="{standalone: true}"
+                    (ngModelChange)="getAllDistrictByIdProvince();">
+              <option *ngFor="let p of responseDataProvince?.data" [value]="p?.id">{{p?.name}}</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom: 12px">
+            <label for="2">Quận/Huyện <span class="req">*</span></label>
+            <select class="custom-select" id="2" [(ngModel)]="selectedDistrict" [ngModelOptions]="{standalone: true}"
+                    (ngModelChange)="getAllWardsByIdDistrict()">
+              <option *ngFor="let p of responseDataDistrict?.data" [value]="p?.id">{{p?.name}}</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="3">Phường/Xã <span class="req">*</span></label>
+            <select class="custom-select" id="3">
+              <option *ngFor="let p of responseDataWards?.data" [value]="p?.id">{{p?.name}}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h5 class="panel-title"><span class="material-icons">image</span>Ảnh đại diện <span class="req">&nbsp;*</span></h5></div>
+          <input type="file" accept="image/*" (change)="selectFile($event)" id="actual-btn" hidden/>
+          <label class="upload-box" for="actual-btn">
+            <ng-container *ngIf="value == null">
+              <span class="material-icons">cloud_upload</span>Bấm để chọn ảnh
+            </ng-container>
+            <img *ngIf="value != null" src="{{value}}" alt="Ảnh đã chọn">
+          </label>
+          <span class="hint panel-sub" *ngIf="value != null" style="display: block; margin-top: 6px">Bấm vào ảnh để đổi ảnh khác</span>
         </div>
       </div>
     </div>
-  </div>
-</div>
 
+    <div class="panel form-actions" style="margin-top: 0">
+      <button class="btn btn-primary" type="submit">
+        <span class="material-icons" style="font-size: 18px; margin-right: 4px">publish</span>Đăng tin
+      </button>
+      <div *ngIf="messageError != null" class="alert alert-danger" role="alert">{{messageError}}</div>
+      <div *ngIf="messageErrorImage != null" class="alert alert-danger" role="alert">{{messageErrorImage}}</div>
+    </div>
+  </form>
+</div>
 <app-snackbar [message]="message"></app-snackbar>
 <button id="snackbarBtn" hidden onclick="myFunction()">Show Snackbar</button>

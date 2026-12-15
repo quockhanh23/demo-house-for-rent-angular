@@ -1,44 +1,32 @@
 <app-header></app-header>
 <app-title [message]="title"></app-title>
-<div class="container"
-     style="margin-top: 10px; margin-bottom: 10px; background-color: whitesmoke; border-radius: 5px; height: 500px">
-  <div class="row">
-    <div class="col-6">
-      <img style="width: 100%; border-radius: 5px" src="../../../assets/images/login-image.jpg">
-    </div>
-    <div class="col-6">
+<div class="container plain">
+  <div class="panel auth-wrap">
+    <div class="auth-art"><img src="../../../assets/images/login-image.jpg" alt=""></div>
+    <div class="auth-form">
+      <h2>Chào mừng trở lại</h2>
+      <span class="panel-sub">Đăng nhập để đặt thuê, đăng tin và quản lý nhà của bạn.</span>
       <form [formGroup]="userForm" (ngSubmit)="login()">
-        <div class="row align-items-center">
-          <div class="col mt-4">
-            <label for="1">Tên Đăng nhập:</label>
-            <input id="1" type="text" formControlName="username" class="form-control" placeholder="Tên đăng nhập *">
-            <span style="font-size: 13px">Tối đa 60 kí tự</span>
-          </div>
+        <div class="field">
+          <label for="1">Tên đăng nhập</label>
+          <input id="1" type="text" formControlName="username" class="form-control" placeholder="Nhập tên đăng nhập">
+          <span class="hint">Tối đa 60 kí tự</span>
         </div>
-        <div class="row align-items-center">
-          <div class="col mt-4">
-            <label for="2">Mật khẩu:</label>
-            <input id="2" type="password" formControlName="password" class="form-control" placeholder="Mật khẩu *">
-            <span style="font-size: 13px">Tối đa 32 kí tự</span>
-          </div>
+        <div class="field">
+          <label for="2">Mật khẩu</label>
+          <input id="2" type="password" formControlName="password" class="form-control" placeholder="Nhập mật khẩu">
+          <span class="hint">Tối đa 32 kí tự</span>
         </div>
-        <div class="row align-items-center">
-          <div class="col-3">
-            <button class="btn btn-primary mt-4" type="submit">Đăng nhập</button>
-          </div>
-          <div class="col-6" *ngIf="loading">
-            <div class="spinner-border text-primary" role="status" style="margin-top: 25px">
-              <span class="sr-only">Loading...</span>
-            </div>
-          </div>
-        </div>
+        <div *ngIf="messageError != null" class="alert alert-danger" role="alert">{{messageError}}</div>
+        <button class="btn btn-primary btn-block-i" type="submit" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm" role="status" style="margin-right: 6px"></span>
+          Đăng nhập
+        </button>
       </form>
-      <div style="margin-top: 15px" class="alert alert-danger" role="alert" *ngIf="messageError != null">
-        {{messageError}}
-      </div>
+      <p class="panel-sub text-center" style="margin: 18px 0 0">Chưa có tài khoản?
+        <a routerLink="/register" style="font-weight: 600">Đăng ký ngay</a></p>
     </div>
   </div>
 </div>
-
 <app-snackbar [message]="message"></app-snackbar>
 <button id="snackbarBtn" hidden onclick="myFunction()">Show Snackbar</button>

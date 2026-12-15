@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { TransactionalDetailComponent } from './transactional-detail.component';
+import {TransactionalDetailComponent} from './transactional-detail.component';
 
 describe('TransactionalDetailComponent', () => {
   let component: TransactionalDetailComponent;

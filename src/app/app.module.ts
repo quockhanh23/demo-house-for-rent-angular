@@ -22,6 +22,7 @@ import {TooltipModule} from "ngx-bootstrap/tooltip";
 import {HouseOfUserComponent} from './house/house-of-user/house-of-user.component';
 import {TransactionalOfUserComponent} from './transactional/transactional-of-user/transactional-of-user.component';
 import {TitleComponent} from './share/title/title.component';
+import {StatusBadgeComponent} from './share/status-badge/status-badge.component';
 
 @NgModule({
   declarations: [
@@ -40,6 +41,7 @@ import {TitleComponent} from './share/title/title.component';
     ReportCreateComponent,
     AdminPageComponent,
     SnackbarComponent,
+    StatusBadgeComponent,
     HouseOfUserComponent,
     TransactionalOfUserComponent,
     TitleComponent,

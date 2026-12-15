@@ -1,59 +1,54 @@
 <app-header></app-header>
 <app-title [message]="title"></app-title>
-<div class="container" style="margin-top: 10px; margin-bottom: 10px; background-color: whitesmoke">
-<span tooltip="Quay lại" [routerLink]="['/detailUser', idUser]" style="font-size: 35px; cursor: pointer;"
-      class="material-icons hoverYellowColor">arrow_back</span>
-  <hr style="margin-top: 0px">
-  <div *ngFor="let house of page?.content"
-       style="border: #cccaca 1px solid; border-radius: 5px; margin-bottom: 20px">
-    <div class="row">
-      <div class="col-6">
-        <img style="width: 100% ; height: 200px" src="{{house?.image}}" alt="Lỗi ảnh">
-      </div>
-      <div class="col-6">
-        <p><sub><span style="font-size: 18px" class="material-icons">paid</span></sub>&nbsp;{{house?.price}}
-          VNĐ/Tháng</p>
-        <p><sub><span style="font-size: 18px"
-                      class="material-icons">location_on</span></sub>&nbsp;{{house?.address}}</p>
-        <p>&nbsp;{{house?.district}}</p>
-        <p>&nbsp;{{house?.province}}</p>
-      </div>
+<div class="container plain">
+  <div class="d-flex align-items-center justify-content-between">
+    <a class="back-link" [routerLink]="['/detailUser', idUser]"><span class="material-icons">arrow_back</span>Trang cá nhân</a>
+    <button class="btn btn-primary" [routerLink]="['/createHouse']" style="margin-bottom: 14px">
+      <span class="material-icons" style="font-size: 18px; margin-right: 4px">add</span>Đăng tin mới
+    </button>
+  </div>
+
+  <div class="list-head" *ngIf="page?.page?.totalElements"><b>{{page?.page?.totalElements}}</b> tin đã đăng</div>
+
+  <div *ngFor="let house of page?.content" class="house-card listing" [routerLink]="['/detailHouse', house?.id]">
+    <div class="listing-img">
+      <img class="img-cover" src="{{house?.image}}" alt="{{house?.title}}">
+      <span class="price-tag">{{house?.price}} <small>đ/tháng</small></span>
     </div>
-    <div class="row" style="margin-top: 10px">
-      <div class="col-6">
-        <button [routerLink]="['/detailHouse',house?.id ]" style="margin-bottom: 15px" type="button"
-                class="btn btn-info">Xem chi tiết
-        </button>
+    <div class="listing-body">
+      <h6 class="listing-title">{{house?.title}}</h6>
+      <p class="listing-loc">
+        <span class="material-icons">location_on</span>
+        <span>{{house?.address}}, {{house?.district}}, {{house?.province}}</span>
+      </p>
+      <div class="listing-feats">
+        <span *ngIf="house?.acreage"><span class="material-icons">square_foot</span>{{house?.acreage}} m²</span>
+        <span *ngIf="house?.numberOfBedrooms"><span class="material-icons">bed</span>{{house?.numberOfBedrooms}} phòng ngủ</span>
+        <span *ngIf="house?.numberOfBathrooms"><span class="material-icons">bathtub</span>{{house?.numberOfBathrooms}} phòng tắm</span>
+      </div>
+      <p class="listing-desc" *ngIf="house?.description">{{house?.description}}</p>
+      <div class="listing-foot">
+        <span class="listing-owner">Ngày đăng: {{house?.createdAt | date: 'dd/MM/yyyy'}}</span>
+        <span>
+          <button [routerLink]="['/updateHouse', house?.id]" type="button" class="btn btn-outline-secondary btn-sm-detail"
+                  style="margin-right: 8px" (click)="$event.stopPropagation()">Chỉnh sửa</button>
+          <button [routerLink]="['/detailHouse', house?.id]" type="button" class="btn btn-info btn-sm-detail">Xem chi tiết</button>
+        </span>
       </div>
     </div>
   </div>
-  <div *ngIf="size == 0" align="center">
-    <div style="height: 150px"></div>
-    <h3>Đăng tin trống </h3>
-    <div style="height: 250px"></div>
+
+  <div *ngIf="size == 0" class="panel empty-state">
+    <span class="material-icons">home_work</span>
+    <p>Bạn chưa đăng tin cho thuê nào</p>
+    <button class="btn btn-primary" [routerLink]="['/createHouse']">Đăng tin ngay</button>
   </div>
-  <div class="row" style="margin-top: 20px">
-    <div class="col-2" align="left">
-      <p style="margin-top: 5px; font-size: 17px">Trang: {{currentPageAddOne}}/ Tổng
-        số: {{page?.page?.totalElements}}</p>
+
+  <div class="pager" *ngIf="size">
+    <span class="pager-text">Trang {{currentPageAddOne}}/{{page?.page?.totalPages || 1}} · {{page?.page?.totalElements}} tin</span>
+    <div>
+      <button type="button" class="pg-btn" title="Trang trước" (click)="previousPage()"><span class="material-icons">chevron_left</span></button>
+      <button type="button" class="pg-btn" title="Trang sau" (click)="nextPage()"><span class="material-icons">chevron_right</span></button>
     </div>
-    <div class="col-1" align="left">
-      <div>
-        <div class="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
-          <div class="btn-group mr-2" role="group" aria-label="Second group">
-            <button tooltip="Trang trước" type="button" class="btn btn-link" (click)="previousPage()">
-              <span style="font-size: 15px"
-                    class="material-icons hoverYellowColor cursorTag">arrow_back_ios</span>
-            </button>
-            <button tooltip="Trang tiếp theo" type="button" class="btn btn-link" (click)="nextPage()">
-            <span style="font-size: 15px"
-                  class="material-icons hoverYellowColor cursorTag">arrow_forward_ios</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="col-5"></div>
-    <div class="col-4"></div>
   </div>
 </div>

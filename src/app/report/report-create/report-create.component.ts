@@ -1,8 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ReportService} from "../../service/report.service";
 import {ActivatedRoute, Router} from "@angular/router";
-import {NotificationService} from "../../service/notification.service";
-import {ActionNotification, messageSuccess} from "../../app.component";
+import {messageSuccess} from "../../app.component";
 
 @Component({
   selector: 'app-report-create',
@@ -20,7 +19,6 @@ export class ReportCreateComponent implements OnInit {
 
   constructor(private reportService: ReportService,
               private activatedRoute: ActivatedRoute,
-              private notificationService: NotificationService,
               private router: Router) {
     this.idUserLogin = localStorage.getItem("idUser")
     this.token = localStorage.getItem("token")
@@ -33,19 +31,30 @@ export class ReportCreateComponent implements OnInit {
   }
 
   createReport() {
-    let content = (document.getElementById("content") as HTMLSelectElement).value
+    this.messageError = undefined
+    if (this.idUserLogin == null) {
+      this.messageError = "Bạn cần đăng nhập để báo cáo"
+      return
+    }
+    let content = ((document.getElementById("content") as HTMLTextAreaElement)?.value ?? "").trim()
+    if (content == "") {
+      this.messageError = "Nội dung báo cáo không được để trống"
+      return
+    }
+    if (content.length > 500) {
+      this.messageError = "Nội dung báo cáo tối đa 500 kí tự"
+      return
+    }
     let report = {
       idHouse: this.idHouse,
       idUserReport: this.idUserLogin,
       content: content,
     }
+    // Backend /createReport đã tự tạo thông báo cho chủ nhà, không gọi createNotification ở đây để tránh trùng
     this.reportService.createReport(report, this.token).subscribe(() => {
       this.router.navigate(['/detailHouse', this.idHouse]).then()
-      this.notificationService
-        .createNotification(this.idHouse, this.idUserLogin, ActionNotification.reportHouse, this.token, 0)
-        .subscribe()
     }, errorObject => {
-      this.messageError = errorObject.error.message
+      this.messageError = errorObject?.error?.message ?? "Gửi báo cáo thất bại, vui lòng thử lại"
     })
   }
 }

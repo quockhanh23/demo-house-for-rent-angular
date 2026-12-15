@@ -67,9 +67,7 @@ export class HouseOfUserComponent implements OnInit {
 
   nextPage() {
     if (this.houses == null || this.houses?.length == 0) return
-    if (this.currentPage != null && (this.currentPage + 1)
-      // @ts-ignore
-      * this.page?.page?.number < this.page?.page?.totalElements) {
+    if (this.currentPage != null && this.currentPage + 1 < (this.page?.page?.totalPages ?? 0)) {
       this.currentPage++;
       this.currentPageAddOne = this.currentPage + 1
       this.getAllHouseOfUser(this.currentPage, 10);

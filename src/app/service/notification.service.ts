@@ -24,7 +24,7 @@ export class NotificationService {
 
   createNotification(idHouse: any, idUserAction: any, actionName: any, token: string, idUserSendTo: any): Observable<any> {
     return this.http.post<any>(API_URL +
-      `/createNotification?idHouse=${idHouse}&idUserAction=${idUserAction}&actionName=${actionName}&idUserSendTo=${idUserSendTo}`, {
+      `/createNotification?idHouse=${idHouse}&idUserAction=${idUserAction}&actionName=${actionName}&idUserSendTo=${idUserSendTo}`, {}, {
       headers: {
         Authorization: `Bearer ${token}`,
       }
@@ -32,7 +32,7 @@ export class NotificationService {
   }
 
   updateNotification(idNotification: any, token: string): Observable<any> {
-    return this.http.post<any>(API_URL + `/updateNotification?idNotification=${idNotification}`, {
+    return this.http.post<any>(API_URL + `/updateNotification?idNotification=${idNotification}`, {}, {
       headers: {
         Authorization: `Bearer ${token}`,
       }
@@ -40,7 +40,7 @@ export class NotificationService {
   }
 
   updateAllNotification(idUser: any, status: any, token: string): Observable<any> {
-    return this.http.post<any>(API_URL + `/updateAllNotification?idUser=${idUser}&status=${status}`, {
+    return this.http.post<any>(API_URL + `/updateAllNotification?idUser=${idUser}&status=${status}`, {}, {
       headers: {
         Authorization: `Bearer ${token}`,
       }

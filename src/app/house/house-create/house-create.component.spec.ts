@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { HouseCreateComponent } from './house-create.component';
+import {HouseCreateComponent} from './house-create.component';
 
 describe('HouseCreateComponent', () => {
   let component: HouseCreateComponent;

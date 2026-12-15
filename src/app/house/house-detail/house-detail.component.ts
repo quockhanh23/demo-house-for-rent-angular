@@ -35,6 +35,7 @@ export class HouseDetailComponent implements OnInit {
   pageComment?: PageComment
   comments?: Comment[]
   countReport?: any
+  messageErrorComment?: string
   urlZalo?: any
   urlPhone?: any
   urlNextPage = ""
@@ -64,12 +65,14 @@ export class HouseDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.getDetailHouse()
-    this.getAllRepostByIdHouse();
   }
 
   getDetailHouse() {
     this.activatedRoute.paramMap.subscribe(rs => {
       this.idHouse = rs.get('id')
+      // Chuyển sang nhà khác trong cùng component (vd bấm "nhà cùng khu vực"): làm mới số báo cáo và vị trí phân trang
+      this.resetPaging()
+      this.getAllRepostByIdHouse()
       this.houseService.getDetailHouse(this.idHouse).subscribe(rs => {
         this.houseDetail = rs
         this.houseDetail.price = Number(this.houseDetail.price).toLocaleString('en-US');
@@ -88,6 +91,19 @@ export class HouseDetailComponent implements OnInit {
         this.getAllCommentByHouseId(0, 10)
       })
     })
+  }
+
+  private resetPaging() {
+    this.currentPage = 0
+    this.currentPageAddOne = 1
+    this.previousPageNumber = 1
+    this.currentNumber = 2
+    this.nextPageNumber = 3
+    this.currentPageComment = 0
+    this.currentPageAddOneComment = 1
+    this.previousPageNumberComment = 1
+    this.currentNumberComment = 2
+    this.nextPageNumberComment = 3
   }
 
   getAllHouseByDistrict(address: string) {
@@ -118,19 +134,37 @@ export class HouseDetailComponent implements OnInit {
   }
 
   createComment() {
-    let content = (document.getElementById("content") as HTMLSelectElement).value
-    if (content == null || content == '') return
+    this.messageErrorComment = undefined
+    if (this.idUser == null || this.token == null) {
+      this.messageErrorComment = "Bạn cần đăng nhập để bình luận"
+      return
+    }
+    const textarea = document.getElementById("content") as HTMLTextAreaElement
+    const content = (textarea?.value ?? "").trim()
+    if (content == '') {
+      this.messageErrorComment = "Nội dung bình luận không được để trống"
+      return
+    }
     let comment = {
       idUser: this.idUser,
       idHouse: this.idHouse,
       content: content
     }
     this.commentService.createComment(comment, this.token).subscribe(() => {
+      textarea.value = ""
+      // Bình luận mới ở trang 1: đưa phân trang bình luận về đầu
+      this.currentPageComment = 0
+      this.currentPageAddOneComment = 1
+      this.previousPageNumberComment = 1
+      this.currentNumberComment = 2
+      this.nextPageNumberComment = 3
       this.getAllCommentByHouseId(0, 10);
       this.notificationService
         .createNotification(this.idHouse, this.idUser, ActionNotification.createComment, this.token, 0)
         .subscribe(() => {
         })
+    }, error => {
+      this.messageErrorComment = error?.error?.message ?? "Gửi bình luận thất bại, vui lòng thử lại"
     })
   }
 
@@ -158,9 +192,7 @@ export class HouseDetailComponent implements OnInit {
   }
 
   nextPage() {
-    if (this.currentPage != null && (this.currentPage + 1)
-      // @ts-ignore
-      * this.pageTransactional?.page?.number < this.pageTransactional?.page?.totalElements) {
+    if (this.currentPage != null && this.currentPage + 1 < (this.pageTransactional?.page?.totalPages ?? 0)) {
       this.currentPage++;
       this.currentPageAddOne = this.currentPage + 1
       this.getAllTransactionalPageByHouseId(this.currentPage, 10);
@@ -189,9 +221,7 @@ export class HouseDetailComponent implements OnInit {
   }
 
   nextPageComment() {
-    if (this.currentPageComment != null && (this.currentPageComment + 1)
-      // @ts-ignore
-      * this.pageComment?.page?.number < this.pageComment?.page?.totalElements) {
+    if (this.currentPageComment != null && this.currentPageComment + 1 < (this.pageComment?.page?.totalPages ?? 0)) {
       this.currentPageComment++;
       this.currentPageAddOneComment = this.currentPageComment + 1
       this.getAllCommentByHouseId(this.currentPageComment, 10);

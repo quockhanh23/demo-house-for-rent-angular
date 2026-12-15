@@ -17,7 +17,7 @@ export class HouseService {
 
   getAllHousePage(page: any, size: any, sortBy: any, direction: any, searchText: string): Observable<Page> {
     return this.http.get<Page>(API_URL +
-      `/getAllPage?page=${page}&size=${size}&sortBy=${sortBy}&direction=${direction}&searchText=${searchText}`)
+      `/getAllPage?page=${page}&size=${size}&sortBy=${sortBy}&direction=${direction}&searchText=${encodeURIComponent(searchText ?? "")}`)
   }
 
   getAllHouseOfUser(page: any, size: any, idUser: string): Observable<Page> {
@@ -25,11 +25,11 @@ export class HouseService {
   }
 
   getAllHousePageByDistrict(page: any, size: any, searchText: string): Observable<Page> {
-    return this.http.get<Page>(API_URL + `/getAllHousePageByDistrict?page=${page}&size=${size}&searchText=${searchText}`)
+    return this.http.get<Page>(API_URL + `/getAllHousePageByDistrict?page=${page}&size=${size}&searchText=${encodeURIComponent(searchText ?? "")}`)
   }
 
   getAllWardByDistrictAndCount(address: string): Observable<CountAddress[]> {
-    return this.http.get<CountAddress[]>(API_URL + `/getAllWardByDistrictAndCount?address=${address}`,)
+    return this.http.get<CountAddress[]>(API_URL + `/getAllWardByDistrictAndCount?address=${encodeURIComponent(address ?? "")}`,)
   }
 
   getAllDistrictAndCount(): Observable<CountAddress[]> {
@@ -45,7 +45,7 @@ export class HouseService {
   }
 
   getAllHouseByDistrict(district: any): Observable<House[]> {
-    return this.http.get<House[]>(API_URL + `/getAllHouseByDistrict?district=${district}`, {})
+    return this.http.get<House[]>(API_URL + `/getAllHouseByDistrict?district=${encodeURIComponent(district ?? "")}`, {})
   }
 
   createHouse(house: House, token: string): Observable<any> {
@@ -65,7 +65,7 @@ export class HouseService {
   }
 
   updateStatusHouse(idHouse: any, status: string, token: string): Observable<any> {
-    return this.http.put<any>(API_URL + `/updateStatusHouse?idHouse=${idHouse}&status=${status}`, {
+    return this.http.put<any>(API_URL + `/updateStatusHouse?idHouse=${idHouse}&status=${status}`, {}, {
       headers: {
         Authorization: `Bearer ${token}`,
       }

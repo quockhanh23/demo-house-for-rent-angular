@@ -33,6 +33,20 @@ export class RegisterComponent implements OnInit {
   }
 
   register() {
+    this.messageError = undefined
+    if (this.userForm.invalid) {
+      this.messageError = "Vui lòng điền đầy đủ tên đăng nhập, họ tên, mật khẩu và xác nhận mật khẩu"
+      return
+    }
+    const password: string = this.userForm.value.password
+    if (password.length < 6 || password.length > 32) {
+      this.messageError = "Mật khẩu phải từ 6 đến 32 kí tự"
+      return
+    }
+    if (password !== this.userForm.value.confirmPassword) {
+      this.messageError = "Xác nhận mật khẩu không khớp"
+      return
+    }
     let user = {
       username: this.userForm.value.username,
       fullName: this.userForm.value.fullName,
@@ -45,7 +59,7 @@ export class RegisterComponent implements OnInit {
       this.router.navigate(['/login']).then()
       this.user = rs;
     }, error => {
-      this.messageError = error.error.message
+      this.messageError = error?.error?.message ?? "Đăng ký thất bại, vui lòng thử lại"
     })
   }
 }

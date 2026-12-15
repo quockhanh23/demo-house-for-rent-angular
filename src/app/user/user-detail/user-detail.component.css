@@ -1,0 +1,48 @@
+.profile-card {
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.profile-avatar {
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 10px;
+  font-size: 30px;
+}
+
+.side-menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.side-menu li {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 500;
+  transition: background-color .15s, color .15s;
+}
+
+.side-menu li + li {
+  margin-top: 2px;
+}
+
+.side-menu li .material-icons {
+  font-size: 20px;
+  margin-right: 10px;
+  color: var(--muted);
+}
+
+.side-menu li:hover,
+.side-menu li.active {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.side-menu li:hover .material-icons,
+.side-menu li.active .material-icons {
+  color: var(--brand);
+}

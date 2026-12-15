@@ -71,6 +71,7 @@ export class HouseUpdateComponent implements OnInit {
   }
 
   updateHouse() {
+    this.messageError = undefined
     let category = (document.getElementById("category") as HTMLSelectElement).value;
     let value;
     // @ts-ignore
@@ -98,7 +99,7 @@ export class HouseUpdateComponent implements OnInit {
     this.houseService.updateHouse(this.house, this.house?.id, token).subscribe(() => {
       getSnackbar()
     }, error => {
-      this.messageError = error.error.message
+      this.messageError = error?.error?.message ?? "Cập nhật thất bại, vui lòng thử lại"
     })
   }
 }

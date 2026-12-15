@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { TransactionalOfUserComponent } from './transactional-of-user.component';
+import {TransactionalOfUserComponent} from './transactional-of-user.component';
 
 describe('TransactionalOfUserComponent', () => {
   let component: TransactionalOfUserComponent;

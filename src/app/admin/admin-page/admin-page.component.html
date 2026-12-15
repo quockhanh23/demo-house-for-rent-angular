@@ -1,122 +1,101 @@
 <app-header></app-header>
 <app-title [message]="title"></app-title>
-<div class="container" style="margin-top: 10px; margin-bottom: 10px; background-color: whitesmoke">
-   <span tooltip="Quay lại" [routerLink]="['/']" style="font-size: 35px; cursor: pointer;"
-         class="material-icons hoverYellowColor">arrow_back</span>
+<div class="container plain">
+  <a class="back-link" [routerLink]="['/']"><span class="material-icons">arrow_back</span>Trang chủ</a>
 
-  <nav class="navbar navbar-expand-lg navbar-light bg-light"
-       style="background-color: white !important; border-radius: 5px">
-    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent"
-            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-      <ul class="navbar-nav mr-auto">
-        <li class="nav-item dropdown" tooltip="Xem quản lý">
-          <a class="nav-link dropdown-toggle" href="#" role="button" data-toggle="dropdown" aria-expanded="false">
-            <span class="material-icons">manage_accounts</span>
-          </a>
-          <div class="dropdown-menu">
-            <a (click)="changeToUser()" class="dropdown-item">Quản lý người dùng</a>
-            <div class="dropdown-divider"></div>
-            <a (click)="changeToReport()" class="dropdown-item">Quản lý khiếu nại</a>
-          </div>
-        </li>
-      </ul>
-      <form *ngIf="isUserList" [formGroup]="searchForm" (ngSubmit)="getAllUser()" class="form-inline my-2 my-lg-0">
-        <input formControlName="searchText" class="form-control mr-sm-2" type="search" placeholder="Tìm kiếm..."
-               aria-label="Search">
-        <button type="submit" class="btn btn-light"><span class="material-icons">search</span></button>
-      </form>
-      <form *ngIf="isReportList" [formGroup]="searchForm" (ngSubmit)="getAllRepost()" class="form-inline my-2 my-lg-0">
-        <input formControlName="searchText" class="form-control mr-sm-2" type="search" placeholder="Tìm kiếm..."
-               aria-label="Search">
-        <button type="submit" class="btn btn-light"><span class="material-icons">search</span></button>
+  <div class="panel">
+    <div class="tabs">
+      <a class="tab" [class.active]="isUserList" (click)="changeToUser()"><span class="material-icons">group</span>Người dùng</a>
+      <a class="tab" [class.active]="isReportList" (click)="changeToReport()"><span class="material-icons">flag</span>Khiếu nại</a>
+    </div>
+
+    <div class="toolbar">
+      <span class="panel-sub" *ngIf="isUserList">{{users?.length || 0}} người dùng</span>
+      <span class="panel-sub" *ngIf="isReportList">{{reports?.length || 0}} khiếu nại</span>
+      <form [formGroup]="searchForm" (ngSubmit)="isUserList ? getAllUser() : getAllRepost()" class="mini-search">
+        <span class="material-icons">search</span>
+        <input formControlName="searchText" type="search"
+               [placeholder]="isUserList ? 'Tìm người dùng...' : 'Tìm khiếu nại...'">
+        <button type="submit">Tìm</button>
       </form>
     </div>
-  </nav>
-  <br>
-  <table *ngIf="isUserList" class="table">
-    <thead>
-    <tr>
-      <th scope="col">STT</th>
-      <th scope="col">Tên đăng nhập</th>
-      <th scope="col">Tên đầy đủ</th>
-      <th scope="col">Ngày đăng kí</th>
-      <th scope="col">Trạng thái</th>
-      <th scope="col">Hoạt động</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr *ngFor="let user of users index as i">
-      <td>{{i + 1}}</td>
-      <td>{{user?.username}}</td>
-      <td>{{user?.fullName}}</td>
-      <td>{{user?.createdAt | date: 'dd/MM/yyyy'}}</td>
-      <td style="color: green" *ngIf="'ACTIVE' == user?.status">Đang hoạt động</td>
-      <td style="color: red" *ngIf="'INACTIVE' == user?.status">Không hoạt động</td>
-      <td align="center">
-        <div class="dropdown">
-          <span tooltip="Xem các hoạt động"
-                class="material-icons hoverYellowColor cursorTag" data-toggle="dropdown">more_vert</span>
-          <div class="dropdown-menu">
-            <a [routerLink]="['/detailUser', user?.id]" data-toggle="modal" data-target="#staticBackdrop"
-               class="dropdown-item cursorTag">Xem thông tin</a>
-            <a (click)="selectedUserId = user?.id" data-toggle="modal" data-target="#staticBackdrop"
-               class="dropdown-item cursorTag">Kích hoạt người dùng</a>
-            <a (click)="selectedUserId = user?.id" data-toggle="modal" data-target="#staticBackdrop1"
-               class="dropdown-item cursorTag">Cấm người dùng</a>
+
+    <table *ngIf="isUserList" class="table">
+      <thead>
+      <tr>
+        <th scope="col" style="width: 60px">STT</th>
+        <th scope="col">Người dùng</th>
+        <th scope="col">Ngày đăng kí</th>
+        <th scope="col">Trạng thái</th>
+        <th scope="col" style="width: 110px" class="text-center">Thao tác</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let user of users index as i">
+        <td class="panel-sub">{{i + 1}}</td>
+        <td>
+          <div class="person">
+            <span class="big-avatar" style="flex-basis: 36px; width: 36px; height: 36px; font-size: 14px; margin-right: 10px">
+              {{(user?.fullName || user?.username || '?').charAt(0).toUpperCase()}}</span>
+            <div>
+              <div style="font-weight: 600">{{user?.fullName}}</div>
+              <div class="panel-sub" style="font-size: 13px">&#64;{{user?.username}}</div>
+            </div>
           </div>
-        </div>
-      </td>
-      <p id="idUser" hidden>{{user?.id}}</p>
-    </tr>
-    <tr *ngIf="users?.length == 0" align="center">
-      <div style="height: 100px"></div>
-      <div style="height: 300px">
-        <h3>Không có người dùng nào</h3>
-      </div>
-    </tr>
-    </tbody>
-  </table>
+        </td>
+        <td>{{user?.createdAt | date: 'dd/MM/yyyy'}}</td>
+        <td>
+          <span *ngIf="'ACTIVE' == user?.status" class="badge-status st-COMPLETED">Đang hoạt động</span>
+          <span *ngIf="'INACTIVE' == user?.status" class="badge-status st-CANCELED">Bị cấm</span>
+        </td>
+        <td class="text-center">
+          <div class="dropdown">
+            <span title="Thao tác" class="material-icons hoverYellowColor cursorTag" data-toggle="dropdown">more_vert</span>
+            <div class="dropdown-menu dropdown-menu-right">
+              <a [routerLink]="['/detailUser', user?.id]" class="dropdown-item cursorTag">Xem thông tin</a>
+              <a *ngIf="'ACTIVE' != user?.status" (click)="selectedUserId = user?.id" data-toggle="modal" data-target="#staticBackdrop"
+                 class="dropdown-item cursorTag">Kích hoạt người dùng</a>
+              <a *ngIf="'INACTIVE' != user?.status" (click)="selectedUserId = user?.id" data-toggle="modal" data-target="#staticBackdrop1"
+                 class="dropdown-item cursorTag text-danger">Cấm người dùng</a>
+            </div>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+    <div *ngIf="isUserList && users?.length == 0" class="empty-state">
+      <span class="material-icons">person_search</span>Không có người dùng nào
+    </div>
 
-  <table *ngIf="isReportList" class="table">
-    <thead>
-    <tr>
-      <th scope="col">STT</th>
-      <th scope="col">Người tố cáo</th>
-      <th scope="col">Nội dung</th>
-      <th scope="col">Ngày tố cáo</th>
-      <th scope="col">Nhà</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr *ngFor="let report of reports index as i">
-      <td>{{i + 1}}</td>
-      <td class="cursorTag hoverYellowColor"
-          [routerLink]="['/detailUser', report?.idUserReport]">{{report?.username}}</td>
-      <td>{{report?.content}}</td>
-      <td>{{report?.createdAt | date: 'dd/MM/yyyy'}}</td>
-      <td class="cursorTag hoverYellowColor" [routerLink]="['/detailHouse', report?.idHouse]">{{report?.idHouse}}</td>
-    </tr>
-    <tr *ngIf="reports?.length == 0" align="center">
-      <div style="height: 200px"></div>
-      <div style="height: 300px">
-        <h3>Không có khiếu nại nào</h3>
-      </div>
-    </tr>
-    </tbody>
-  </table>
-  <tr *ngIf="checkLength">
-    <div style="height: 200px"></div>
-  </tr>
+    <table *ngIf="isReportList" class="table">
+      <thead>
+      <tr>
+        <th scope="col" style="width: 60px">STT</th>
+        <th scope="col">Người tố cáo</th>
+        <th scope="col">Nội dung</th>
+        <th scope="col">Ngày tố cáo</th>
+        <th scope="col">Nhà</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let report of reports index as i">
+        <td class="panel-sub">{{i + 1}}</td>
+        <td><a class="cursorTag" style="font-weight: 600" [routerLink]="['/detailUser', report?.idUserReport]">{{report?.username}}</a></td>
+        <td>{{report?.content}}</td>
+        <td>{{report?.createdAt | date: 'dd/MM/yyyy'}}</td>
+        <td><a class="chip-link" style="margin: 0" [routerLink]="['/detailHouse', report?.idHouse]">Nhà #{{report?.idHouse}}</a></td>
+      </tr>
+      </tbody>
+    </table>
+    <div *ngIf="isReportList && reports?.length == 0" class="empty-state">
+      <span class="material-icons">verified</span>Không có khiếu nại nào
+    </div>
+  </div>
 </div>
-
-
 <!-- Modal -->
 <div class="modal fade" id="staticBackdrop" data-backdrop="static" data-keyboard="false" tabindex="-1"
      aria-labelledby="staticBackdropLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="staticBackdropLabel">Kích hoạt người dùng</h5>
@@ -125,22 +104,21 @@
         </button>
       </div>
       <div class="modal-body">
-        Bạn có muốn thực hiện hành động này?
+        Người dùng này sẽ được đăng nhập và sử dụng hệ thống trở lại. Bạn có chắc chắn?
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Đóng</button>
         <button (click)="actionUser('1', selectedUserId)" type="button" class="btn btn-primary"
-                data-dismiss="modal">Xác nhận
+                data-dismiss="modal">Kích hoạt
         </button>
       </div>
     </div>
   </div>
 </div>
-
 <!-- Modal -->
 <div class="modal fade" id="staticBackdrop1" data-backdrop="static" data-keyboard="false" tabindex="-1"
      aria-labelledby="staticBackdropLabel" aria-hidden="true">
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title" id="staticBackdropLabel1">Cấm người dùng</h5>
@@ -149,18 +127,16 @@
         </button>
       </div>
       <div class="modal-body">
-        Bạn có muốn thực hiện hành động này?
+        Người dùng này sẽ không thể đăng nhập cho tới khi được kích hoạt lại. Bạn có chắc chắn?
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
-        <button (click)="actionUser('2', selectedUserId)" type="button" class="btn btn-primary"
-                data-dismiss="modal">
-          Xác nhận
+        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Đóng</button>
+        <button (click)="actionUser('2', selectedUserId)" type="button" class="btn btn-danger"
+                data-dismiss="modal">Cấm người dùng
         </button>
       </div>
     </div>
   </div>
 </div>
-
 <app-snackbar [message]="message"></app-snackbar>
 <button id="snackbarBtn" hidden onclick="myFunction()">Show Snackbar</button>

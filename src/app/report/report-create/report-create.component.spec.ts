@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { ReportCreateComponent } from './report-create.component';
+import {ReportCreateComponent} from './report-create.component';
 
 describe('ReportCreateComponent', () => {
   let component: ReportCreateComponent;

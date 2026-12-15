@@ -1,82 +1,65 @@
 <app-header></app-header>
 <app-title [message]="title"></app-title>
-<div class="container" style="margin-top: 10px; margin-bottom: 10px; background-color: whitesmoke">
-  <span tooltip="Quay lại" [routerLink]="['/detailHouse', house?.id]" style="font-size: 35px; cursor: pointer;"
-        class="material-icons hoverYellowColor">arrow_back</span>
-  <hr style="margin-top: 0px">
-  <div class="row">
-    <div class="col-6">
-      <img style="width: 100%; border-radius: 5px; height: 400px" src="{{house?.image}}">
-      <div class="row" style="margin-top: 10px">
-        <div class="col-12">
-          <div *ngIf="messageError != null" class="alert alert-danger" role="alert">
-            {{messageError}}
-          </div>
-        </div>
-      </div>
-      <div class="row" *ngIf="house?.idUser == idUserLogin && transactional?.status == 'PROCESSING'"
-           style="margin-bottom: 15px">
-        <div class="col-6">
-          <div>
-            <button (click)="updateTransactional()" type="button" class="btn btn-info">Xác nhận</button>
-          </div>
-        </div>
-        <div class="col-6" align="right">
-          <button (click)="hostCancel()" type="button" class="btn btn-info">Hủy cho thuê</button>
-        </div>
-      </div>
-      <div class="row" *ngIf="transactional?.idUserGuest == idUserLogin" style="margin-top: 10px; margin-bottom: 10px">
-        <div class="col-12" *ngIf="isCancel">
-          <button type="button" class="btn btn-info" (click)="cancelRental()">
-            Hủy thuê
-          </button>
-        </div>
-        <div class="col-12" align="right" *ngIf="transactional?.status == 'CONFIRM'">
-          <button
-            style="margin-top: 10px" type="button" class="btn btn-info" (click)="checkIn()">
-            Check in
-          </button>
-        </div>
-        <div class="col-12" align="right" *ngIf="transactional?.status == 'RENTED'">
-          <button
-            style="margin-top: 10px" type="button" class="btn btn-info" (click)="checkOut()">
-            Check out
-          </button>
-        </div>
-      </div>
-      <p style="color: #3f6ba4">{{house?.district}}, {{house?.province}}</p>
-      <p>Giá thuê 1 ngày: <span style="color: #2dbd2d">{{house?.price}} VNĐ</span></p>
-      <hr>
-      <p>Khách hàng: <b>{{transactional?.fullNameUserGuest}}</b></p>
-      <p *ngIf="transactional?.status == 'COMPLETED'">Tổng số tiền thuê:
-        <span style="color: #2dbd2d">{{transactional?.totalAmountActual}} VNĐ</span></p>
-      <p *ngIf="transactional?.status != 'COMPLETED'">Tổng số tiền thuê:
-        <span style="color: #2dbd2d">{{transactional?.totalAmountExpected}} VNĐ</span></p>
-      <span>Thời gian thuê: </span>
-      <span>{{transactional?.startTime | date: 'dd/MM/yyyy'}}</span>
-      <span> - </span>
-      <span>{{transactional?.endTime | date: 'dd/MM/yyyy'}}</span>
-      <span> ({{transactional?.totalDay}} ngày)</span>
+<div class="container plain">
+  <a class="back-link" [routerLink]="['/detailHouse', house?.id]"><span class="material-icons">arrow_back</span>Quay lại trang nhà</a>
 
-      <p *ngIf="'CANCELED' == transactional?.status" style="margin-top: 10px;">Trạng thái: <b
-        style="color: red">Đã hủy</b></p>
-      <p *ngIf="'PROCESSING' == transactional?.status" style="margin-top: 10px;">Trạng thái: <b
-        style="color: #ffc107">Chờ xác nhận</b></p>
-      <p *ngIf="'RENTED' == transactional?.status" style="margin-top: 10px;">Trạng thái: <b
-        style="color: #88af3c">Đang thuê</b></p>
-      <p *ngIf="'COMPLETED' == transactional?.status" style="margin-top: 10px;">Trạng thái: <b
-        style="color: green">Hoàn thành</b></p>
-      <p *ngIf="'CONFIRM' == transactional?.status" style="margin-top: 10px;">Trạng thái:
-        <b>Đã xác nhận</b></p>
+  <div class="row">
+    <div class="col-7">
+      <div class="panel" style="padding: 0; overflow: hidden">
+        <img src="{{house?.image}}" alt="" style="display: block; width: 100%; height: 300px; object-fit: cover">
+        <div style="padding: 18px 20px">
+          <h1 class="page-h" style="font-size: 19px">{{house?.title}}</h1>
+          <p class="loc-line"><span class="material-icons">location_on</span>{{house?.district}}, {{house?.province}}</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h5 class="panel-title"><span class="material-icons">receipt_long</span>Thông tin đơn thuê</h5>
+          <app-status-badge [status]="transactional?.status"></app-status-badge>
+        </div>
+        <div class="info-row"><span><span class="material-icons">person</span>Khách hàng</span>
+          <b>{{transactional?.fullNameUserGuest}}</b></div>
+        <div class="info-row"><span><span class="material-icons">date_range</span>Thời gian thuê</span>
+          <b>{{transactional?.startTime | date: 'dd/MM/yyyy'}} - {{transactional?.endTime | date: 'dd/MM/yyyy'}}
+            ({{transactional?.totalDay}} ngày)</b></div>
+        <div class="info-row"><span><span class="material-icons">sell</span>Giá thuê</span>
+          <b>{{house?.price}} đ/tháng <span class="panel-sub" style="font-weight: 400">(tính theo ngày = giá tháng / 30)</span></b></div>
+        <div class="info-row"><span><span class="material-icons">payments</span>Tổng tiền thuê</span>
+          <b class="price-text" style="font-size: 18px">
+            {{transactional?.status == 'COMPLETED' ? transactional?.totalAmountActual : transactional?.totalAmountExpected}} đ
+          </b></div>
+
+        <div *ngIf="messageError != null" class="alert alert-danger" role="alert" style="margin: 14px 0 0">{{messageError}}</div>
+
+        <!-- Hành động của chủ nhà -->
+        <div class="form-actions" *ngIf="house?.idUser == idUserLogin && transactional?.status == 'PROCESSING'">
+          <button (click)="updateTransactional()" type="button" class="btn btn-primary">Xác nhận cho thuê</button>
+          <button (click)="hostCancel()" type="button" class="btn btn-outline-danger" style="margin-left: 10px">Hủy cho thuê</button>
+        </div>
+        <!-- Hành động của khách -->
+        <div class="form-actions" *ngIf="transactional?.idUserGuest == idUserLogin">
+          <button *ngIf="transactional?.status == 'CONFIRM'" type="button" class="btn btn-primary" (click)="checkIn()">Check in</button>
+          <button *ngIf="transactional?.status == 'RENTED'" type="button" class="btn btn-primary" (click)="checkOut()">Check out</button>
+          <button *ngIf="isCancel" type="button" class="btn btn-outline-danger" style="margin-left: 10px" (click)="cancelRental()">Hủy thuê</button>
+        </div>
+      </div>
     </div>
-    <div class="col-6">
-      <p>Chủ nhà: <b>{{user?.fullName}}</b></p>
-      <p>Số điện thoại: {{user?.phone}}</p>
-      <p>Địa chỉ email: {{user?.email}}</p>
+
+    <div class="col-5">
+      <div class="panel">
+        <div class="panel-head"><h5 class="panel-title"><span class="material-icons">badge</span>Chủ nhà</h5></div>
+        <div class="person cursorTag" [routerLink]="['/detailUser', user?.id]">
+          <span class="big-avatar">{{(user?.fullName || '?').charAt(0).toUpperCase()}}</span>
+          <div class="person-name">{{user?.fullName}}</div>
+        </div>
+        <div style="margin-top: 12px">
+          <div class="info-row"><span><span class="material-icons">call</span>Số điện thoại</span><b>{{user?.phone}}</b></div>
+          <div class="info-row"><span><span class="material-icons">mail</span>Email</span><b>{{user?.email}}</b></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
-
 <app-snackbar [message]="message"></app-snackbar>
 <button id="snackbarBtn" hidden onclick="myFunction()">Show Snackbar</button>
-

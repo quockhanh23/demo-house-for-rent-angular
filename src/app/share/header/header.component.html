@@ -1,70 +1,76 @@
-<div style="background-color: #3f6ba4; height: 100px;">
-  <div class="row">
-    <div class="col-2" style="height: 100px">
-      <img [routerLink]="['/']" class="cursorTag" style="width: 200px; height: 100%; padding-right: 10px"
-           src="../../../assets/images/logo2.png">
-    </div>
-    <div class="col-6">
-     <span tooltip="Quản lý chi tiết" *ngIf="isAdmin" [routerLink]="['/adminPage']"
-           style="font-size: 30px; margin-top: 30px; color: white"
-           class="material-icons hoverYellowColor cursorTag">settings</span>
-    </div>
-    <div *ngIf="idUser == null || idUser == ''" class="col-2">
-      <button [routerLink]="['/login']" style="margin-top: 30px" class="btn btn-light">Đăng nhập</button>
-    </div>
-    <div *ngIf="idUser == null || idUser == ''" class="col-2">
-      <button [routerLink]="['/register']" style="margin-top: 30px" class="btn btn-light">Đăng Ký</button>
-    </div>
-    <div *ngIf="idUser != null && idUser != ''" class="col-2">
-      <div class="row">
-        <div class="col-1">
-          <div style="color: white; margin-top: 35px; cursor: pointer;" align="left">
-            <div class="dropdown">
-              <span class="material-icons" data-toggle="dropdown">notifications_active</span>
-              <sup><sup><sup><span style="font-size: 10px">{{count}}</span></sup></sup></sup>
-              <div class="dropdown-menu">
-                <div class="row" style="margin-left: 5px">
-                  <div class="col-12" *ngIf="notifications?.length == 0">
-                    <b class="dropdown-item">Không có thông báo</b>
-                  </div>
-                  <div class="col-6" *ngIf="notifications?.length != 0">
-                    <b class="cursorTag hoverYellowColor" (click)="updateAllNotification('Y')">Đọc tất cả</b>
-                  </div>
-                  <div class="col-6" *ngIf="notifications?.length != 0">
-                    <b class="cursorTag hoverYellowColor" (click)="updateAllNotification('D')">Xóa tất cả</b>
-                  </div>
-                </div>
-                <div *ngFor="let noti of notifications">
-                  <a (click)="updateNotification(noti?.id)" *ngIf="noti.status == 'N'" style="background-color: #ece0e0"
-                     class="dropdown-item" [routerLink]="['/detailHouse', noti?.idHouse]">
-                    <span style="margin-right: 28px"></span>
-                    {{noti?.content}}
-                  </a>
-                  <a (click)="updateNotification(noti?.id)" *ngIf="noti.status == 'Y'"
-                     class="dropdown-item" [routerLink]="['/detailHouse', noti?.idHouse]">
-                    <sub>
-                      <span style="color: #2dbd2d" class="material-icons">done</span>
-                    </sub>
-                    {{noti?.content}}
-                  </a>
-                </div>
+<header class="app-header">
+  <div class="container header-inner">
+    <!-- Trái: logo + menu điều hướng -->
+    <a class="brand cursorTag" [routerLink]="['/']">
+      <span class="logo-wrap"><img class="logo" src="../../../assets/images/logo.png" alt=""></span>
+      <span class="brand-text">
+        <span class="brand-name">Nhà Cho Thuê</span>
+        <span class="brand-sub">Tìm nhà nhanh, thuê nhà dễ</span>
+      </span>
+    </a>
+
+    <nav class="main-nav">
+      <a class="nav-link-h" [routerLink]="['/']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">
+        <span class="material-icons">home</span>Trang chủ
+      </a>
+      <a *ngIf="idUser" class="nav-link-h" [routerLink]="['/createHouse']" routerLinkActive="active">
+        <span class="material-icons">add_business</span>Đăng tin
+      </a>
+      <a *ngIf="isAdmin" class="nav-link-h" [routerLink]="['/adminPage']" routerLinkActive="active">
+        <span class="material-icons">settings</span>Quản lý
+      </a>
+    </nav>
+
+    <!-- Phải: thông báo, người dùng, đăng xuất / đăng nhập, đăng ký -->
+    <div class="header-actions">
+      <ng-container *ngIf="!idUser">
+        <button [routerLink]="['/login']" class="btn btn-ghost">Đăng nhập</button>
+        <button [routerLink]="['/register']" class="btn btn-light header-btn">Đăng ký</button>
+      </ng-container>
+
+      <ng-container *ngIf="idUser">
+        <div class="dropdown">
+          <button type="button" class="icon-circle" data-toggle="dropdown" title="Thông báo">
+            <span class="material-icons">notifications</span>
+            <span *ngIf="count" class="badge-count">{{count > 99 ? '99+' : count}}</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-right noti-menu">
+            <div class="noti-head">
+              <b>Thông báo</b>
+              <span *ngIf="notifications?.length">
+                <a class="cursorTag noti-action" (click)="updateAllNotification('Y')">Đọc tất cả</a>
+                <a class="cursorTag noti-action" (click)="updateAllNotification('D')">Xóa tất cả</a>
+              </span>
+            </div>
+            <div class="noti-empty" *ngIf="!notifications?.length">Không có thông báo</div>
+            <div class="noti-list">
+              <div *ngFor="let noti of notifications">
+                <a (click)="updateNotification(noti?.id)" *ngIf="noti.status == 'N'"
+                   class="dropdown-item noti-item unread" [routerLink]="['/detailHouse', noti?.idHouse]">
+                  <span class="dot"></span>
+                  <span>{{noti?.content}}</span>
+                </a>
+                <a (click)="updateNotification(noti?.id)" *ngIf="noti.status == 'Y'"
+                   class="dropdown-item noti-item" [routerLink]="['/detailHouse', noti?.idHouse]">
+                  <span class="material-icons read-icon">done</span>
+                  <span>{{noti?.content}}</span>
+                </a>
               </div>
             </div>
           </div>
         </div>
-        <div class="col-10">
-          <div style="color: white; margin-top: 32px; cursor: pointer" [routerLink]="['/detailUser', idUser]">
-            <sub><span class="material-icons">account_box</span></sub>&nbsp;
-            <span style="font-size: 18px">{{username}}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div *ngIf="idUser != null && idUser != ''" class="col-2">
-      <button [routerLink]="['/login']" (click)="logout()" style="margin-top: 30px" class="btn btn-light">
-        Đăng Xuất
-      </button>
+
+        <span class="divider"></span>
+
+        <a class="user-chip cursorTag" [routerLink]="['/detailUser', idUser]" title="Thông tin cá nhân">
+          <span class="avatar">{{(username || '?').charAt(0).toUpperCase()}}</span>
+          <span class="user-name">{{username}}</span>
+        </a>
+
+        <button [routerLink]="['/login']" (click)="logout()" class="btn btn-ghost btn-logout">
+          <span class="material-icons">logout</span>Đăng xuất
+        </button>
+      </ng-container>
     </div>
   </div>
-</div>
-
+</header>

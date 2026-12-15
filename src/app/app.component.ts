@@ -42,7 +42,8 @@ export function getSnackbar() {
 
 export function checkTokenValid(error: any, router: Router) {
   if (error instanceof HttpErrorResponse) {
-    if (error.status === 0) {
+    // 401: token hết hạn/không hợp lệ (backend trả kèm header CORS); 0: giữ lại để tương thích
+    if (error.status === 401 || error.status === 0) {
       localStorage.removeItem("token")
       localStorage.removeItem("username")
       localStorage.removeItem("idUser")
@@ -56,7 +57,8 @@ export function checkTokenValid(error: any, router: Router) {
 
 export function whitespaceValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
-    const isWhitespace = control.value.trim().length === 0;
+    // form.reset() đặt giá trị về null: coi như rỗng thay vì ném TypeError
+    const isWhitespace = String(control.value ?? '').trim().length === 0;
     return isWhitespace ? {'whitespace': true} : null;
   };
 }

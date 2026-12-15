@@ -25,7 +25,7 @@ export class TransactionalService {
 
   updateTransactional(transactionalId: any, status: any, token: string): Observable<any> {
     return this.http.put<any>(API_URL +
-      `/updateTransactional?transactionalId=${transactionalId}&status=${status}`, {
+      `/updateTransactional?transactionalId=${transactionalId}&status=${status}`, {}, {
       headers: {
         Authorization: `Bearer ${token}`,
       }
@@ -69,7 +69,7 @@ export class TransactionalService {
 
   cancelRental(transactionalId: any, userId: any, token: string): Observable<any> {
     return this.http.post<any>(API_URL +
-      `/cancelRental?transactionalId=${transactionalId}&userId=${userId}`, {
+      `/cancelRental?transactionalId=${transactionalId}&userId=${userId}`, {}, {
       headers: {
         Authorization: `Bearer ${token}`,
       }
@@ -78,7 +78,7 @@ export class TransactionalService {
 
   checkIn(transactionalId: any, userId: any, token: string): Observable<any> {
     return this.http.post<any>(API_URL +
-      `/checkIn?transactionalId=${transactionalId}&userId=${userId}`, {
+      `/checkIn?transactionalId=${transactionalId}&userId=${userId}`, {}, {
       headers: {
         Authorization: `Bearer ${token}`,
       }

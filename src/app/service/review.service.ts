@@ -13,8 +13,19 @@ export class ReviewService {
   constructor(private http: HttpClient) {
   }
 
-  createReview(review: Review, token: string): Observable<any> {
-    return this.http.post<any>(API_URL + `/createReview`, review, {
+  // Backend nhận tham số qua query string (@RequestParam), không nhận JSON body
+  createReview(idUser: any, idHouse: any, rate: number, token: string): Observable<any> {
+    return this.http.post<any>(API_URL + `/createReview`, null, {
+      params: {idUser, idHouse, rate},
+      headers: {
+        Authorization: `Bearer ${token}`,
+      }
+    })
+  }
+
+  updateReview(idReview: any, idUser: any, rate: number, token: string): Observable<any> {
+    return this.http.post<any>(API_URL + `/updateReview`, null, {
+      params: {idReview, idUser, rate},
       headers: {
         Authorization: `Bearer ${token}`,
       }
@@ -23,7 +34,7 @@ export class ReviewService {
 
   getAllReviewByIdHouse(idHouse: any, token: any): Observable<Review[]> {
     return this.http.get<Review[]>(API_URL +
-      `/getAllReviewByIdHouse?idHouse=${idHouse}`, {
+      `/getAllReviewByIdHouse?houseId=${idHouse}`, {
       headers: {
         Authorization: `Bearer ${token}`,
       }

@@ -1,161 +1,136 @@
 <app-header></app-header>
 <app-title [message]="title"></app-title>
-<div class="container" style="margin-top: 10px; margin-bottom: 10px; height: 500px">
-    <span tooltip="Quay lại" routerLink="{{urlNextPage}}" style="font-size: 35px; cursor: pointer;"
-          class="material-icons hoverYellowColor">arrow_back</span>
-  <div class="row" style="height: 500px">
-    <div class="col-3" style="background-color: whitesmoke;">
-      <menu *ngIf="idUserLogin == idUser">
-        <li class="hoverYellowColor" (click)="toInformation()"
-            style="cursor: pointer; margin-top: 10px">Thông tin
-        </li>
-        <li class="hoverYellowColor" (click)="toChangePassword()"
-            style="cursor: pointer; margin-top: 10px">Đổi mật khẩu
-        </li>
-        <li class="hoverYellowColor" [routerLink]="['/createHouse']"
-            style="cursor: pointer; margin-top: 10px">Đăng tin cho thuê nhà
-        </li>
-        <li class="hoverYellowColor" [routerLink]="['/houseOfUser', idUserLogin]"
-            style="cursor: pointer; margin-top: 10px">
-          Danh sách nhà đã đăng
-        </li>
-        <li class="hoverYellowColor" [routerLink]="['/transactionalOfUser', idUserLogin]"
-            style="cursor: pointer; margin-top: 10px">
-          Lịch sử thuê nhà của bạn
-        </li>
-      </menu>
-    </div>
-    <div class="col-1">
-      <div class="row">
-        <div style="background-color: whitesmoke; height: 500px" class="col-4"></div>
-        <div class="col-4"></div>
-        <div style="background-color: whitesmoke; height: 500px" class="col-4"></div>
+<div class="container plain">
+  <a class="back-link" routerLink="{{urlNextPage}}"><span class="material-icons">arrow_back</span>Quay lại</a>
+
+  <div class="row">
+    <!-- ===== Cột trái: hồ sơ + menu ===== -->
+    <div class="col-3">
+      <div class="panel profile-card">
+        <span class="big-avatar profile-avatar">{{(user?.fullName || '?').charAt(0).toUpperCase()}}</span>
+        <div class="person-name">{{user?.fullName}}</div>
+        <div class="panel-sub" *ngIf="idUserLogin == idUser">&#64;{{user?.username}}</div>
+        <div class="panel-sub">Tham gia {{user?.createdAt | date: 'dd/MM/yyyy'}}</div>
       </div>
-    </div>
-    <div *ngIf="openInformation && !openChangePassword && !openUpdateUser" class="col-8"
-         style="background-color: whitesmoke">
-      <div style="padding-top: 15px" *ngIf="idUserLogin == idUser">
-        <span (click)="toUpdateUser()" class="material-icons hoverYellowColor cursorTag">edit</span>
-      </div>
-      <hr>
-      <div class="row">
-        <div class="col-3">
-          <p *ngIf="idUserLogin == idUser"><sub>
-            <span class="material-icons">account_circle</span></sub> Tên đăng nhập:
-          </p>
-          <p><sub><span class="material-icons">badge</span></sub> Tên đầy đủ: </p>
-          <p><sub><span class="material-icons">date_range</span></sub> Ngày đăng kí: </p>
-          <p><sub><span class="material-icons">phone</span></sub> Số điện thoại: </p>
-          <p><sub><sub><span class="material-icons">email</span></sub></sub> Email: </p>
-        </div>
-        <div class="col-3">
-          <p style="padding-top: 5px" *ngIf="idUserLogin == idUser">{{user?.username}}</p>
-          <p style="padding-top: 5px">{{user?.fullName}}</p>
-          <p style="padding-top: 5px">{{user?.createdAt| date: 'dd/MM/yyyy'}}</p>
-          <p style="padding-top: 5px">{{user?.phone}}</p>
-          <p style="padding-top: 5px">{{user?.email}}</p>
-        </div>
-        <div class="col-6">
-          <div align="right" style="padding-right: 20px">
-            <img style="width: 200px; height: 200px; border-radius: 50%; margin-bottom: 15px"
-                 src="../../../assets/images/logo.png">
-          </div>
-        </div>
-      </div>
-      <hr>
-      <div class="row" *ngIf="idUserLogin == idUser">
-        <div class="col-12">
-          <h4>Doanh số theo tháng: {{total}} VNĐ</h4>
-        </div>
-      </div>
-      <div class="row" *ngIf="idUserLogin == idUser">
-        <div class="col-6">
-          <select name="sources" id="month" class="custom-select sources">
-            <option value="1">Tháng 1</option>
-            <option value="2">Tháng 2</option>
-            <option value="3">Tháng 3</option>
-            <option value="4">Tháng 4</option>
-            <option value="5">Tháng 5</option>
-            <option value="6">Tháng 6</option>
-            <option value="7">Tháng 7</option>
-            <option value="8">Tháng 8</option>
-            <option value="9">Tháng 9</option>
-            <option value="10">Tháng 10</option>
-            <option value="11">Tháng 11</option>
-            <option value="12">Tháng 12</option>
-          </select>
-          <button style="margin-top: 20px" type="submit" class="btn btn-info" (click)="totalMonthly()">Chọn</button>
-        </div>
+
+      <div class="panel" style="padding: 8px" *ngIf="idUserLogin == idUser">
+        <menu class="side-menu">
+          <li [class.active]="openInformation || openUpdateUser" (click)="toInformation()">
+            <span class="material-icons">person</span>Thông tin cá nhân
+          </li>
+          <li [class.active]="openChangePassword" (click)="toChangePassword()">
+            <span class="material-icons">lock</span>Đổi mật khẩu
+          </li>
+          <li [routerLink]="['/createHouse']">
+            <span class="material-icons">add_home</span>Đăng tin cho thuê
+          </li>
+          <li [routerLink]="['/houseOfUser', idUserLogin]">
+            <span class="material-icons">home_work</span>Nhà đã đăng
+          </li>
+          <li [routerLink]="['/transactionalOfUser', idUserLogin]">
+            <span class="material-icons">history</span>Lịch sử thuê nhà
+          </li>
+        </menu>
       </div>
     </div>
 
-    <div *ngIf="!openInformation && openChangePassword && !openUpdateUser" class="col-8"
-         style="background-color: whitesmoke">
-      <sub><span style="margin-top: 10px" class="material-icons">vpn_key</span></sub>
-      <hr>
-      <form [formGroup]="changePasswordForm" (ngSubmit)="changePassword()">
-        <div class="row align-items-center">
-          <div class="col-4">
-            <label for="1">Mật khẩu hiện tại:</label>
-            <input id="1" type="password" formControlName="password" class="form-control"
-                   placeholder="Mật khẩu hiện tại *">
-            <span style="font-size: 13px">Tối đa 32 kí tự</span>
+    <!-- ===== Cột phải: nội dung ===== -->
+    <div class="col-9">
+      <!-- Thông tin -->
+      <ng-container *ngIf="openInformation && !openChangePassword && !openUpdateUser">
+        <div class="panel">
+          <div class="panel-head">
+            <h5 class="panel-title"><span class="material-icons">person</span>Thông tin cá nhân</h5>
+            <button *ngIf="idUserLogin == idUser" (click)="toUpdateUser()" type="button" class="btn btn-outline-secondary btn-sm-detail">
+              <span class="material-icons" style="font-size: 16px; margin-right: 4px">edit</span>Chỉnh sửa
+            </button>
           </div>
+          <div id="userDetailError" *ngIf="messageError" class="alert alert-danger" role="alert">{{messageError}}</div>
+          <div class="info-row" *ngIf="idUserLogin == idUser"><span><span class="material-icons">account_circle</span>Tên đăng nhập</span><b>{{user?.username}}</b></div>
+          <div class="info-row"><span><span class="material-icons">badge</span>Tên đầy đủ</span><b>{{user?.fullName}}</b></div>
+          <div class="info-row"><span><span class="material-icons">date_range</span>Ngày đăng kí</span><b>{{user?.createdAt | date: 'dd/MM/yyyy'}}</b></div>
+          <div class="info-row"><span><span class="material-icons">phone</span>Số điện thoại</span><b>{{user?.phone}}</b></div>
+          <div class="info-row"><span><span class="material-icons">email</span>Email</span><b>{{user?.email}}</b></div>
         </div>
-        <div class="row align-items-center">
-          <div class="col-4">
-            <label for="2">Mật khẩu mới:</label>
-            <input id="2" type="password" formControlName="newPassword" class="form-control"
-                   placeholder="Mật khẩu mới *">
-            <span style="font-size: 13px">Tối đa 32 kí tự</span>
-          </div>
-        </div>
-        <div class="row align-items-center">
-          <div class="col-4">
-            <label for="3">Xác nhận Mật khẩu mới:</label>
-            <input id="3" type="password" formControlName="confirmNewPassword" class="form-control"
-                   placeholder="Xác nhận lại Mật khẩu *">
-            <span style="font-size: 13px">Tối đa 32 kí tự</span>
-          </div>
-        </div>
-        <button style="margin-bottom: 10px" class="btn btn-primary mt-4" type="submit">Đổi mật khẩu</button>
-      </form>
-    </div>
 
-    <div *ngIf="!openInformation && !openChangePassword && openUpdateUser" class="col-8"
-         style="background-color: whitesmoke;">
-      <div style="padding-top: 5px;">
-        <span (click)="toInformation()" style="margin-top: 5px"
-              class="material-icons hoverYellowColor cursorTag">highlight_off</span>
+        <div class="panel" *ngIf="idUserLogin == idUser">
+          <div class="panel-head"><h5 class="panel-title"><span class="material-icons">insights</span>Doanh thu cho thuê theo tháng</h5></div>
+          <div class="d-flex align-items-center">
+            <select name="sources" id="month" class="custom-select" style="width: 180px">
+              <option value="1">Tháng 1</option>
+              <option value="2">Tháng 2</option>
+              <option value="3">Tháng 3</option>
+              <option value="4">Tháng 4</option>
+              <option value="5">Tháng 5</option>
+              <option value="6">Tháng 6</option>
+              <option value="7">Tháng 7</option>
+              <option value="8">Tháng 8</option>
+              <option value="9">Tháng 9</option>
+              <option value="10">Tháng 10</option>
+              <option value="11">Tháng 11</option>
+              <option value="12">Tháng 12</option>
+            </select>
+            <button type="button" class="btn btn-primary" style="margin-left: 10px" (click)="totalMonthly()">Xem</button>
+            <div class="big-price" style="margin-left: auto">{{total || 0}} <small>đ</small></div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Đổi mật khẩu -->
+      <div class="panel" *ngIf="!openInformation && openChangePassword && !openUpdateUser">
+        <div class="panel-head"><h5 class="panel-title"><span class="material-icons">lock</span>Đổi mật khẩu</h5></div>
+        <form [formGroup]="changePasswordForm" (ngSubmit)="changePassword()" style="max-width: 420px">
+          <div class="field" style="margin-bottom: 14px">
+            <label for="1">Mật khẩu hiện tại</label>
+            <input id="1" type="password" formControlName="password" class="form-control" placeholder="Mật khẩu hiện tại">
+          </div>
+          <div class="field" style="margin-bottom: 14px">
+            <label for="2">Mật khẩu mới</label>
+            <input id="2" type="password" formControlName="newPassword" class="form-control" placeholder="Mật khẩu mới">
+            <span class="hint">6 - 32 kí tự</span>
+          </div>
+          <div class="field" style="margin-bottom: 14px">
+            <label for="3">Xác nhận mật khẩu mới</label>
+            <input id="3" type="password" formControlName="confirmNewPassword" class="form-control" placeholder="Nhập lại mật khẩu mới">
+          </div>
+          <div id="changePasswordError" *ngIf="messageErrorChangePassword" class="alert alert-danger" role="alert">
+            {{messageErrorChangePassword}}
+          </div>
+          <button class="btn btn-primary" type="submit">Đổi mật khẩu</button>
+        </form>
       </div>
-      <hr>
-      <form [formGroup]="userUpdateForm" (ngSubmit)="updateUser()">
-        <div class="col mt-4">
-          <label>Tên đầy đủ:</label>
-          <input type="text" formControlName="fullName" class="form-control"
-                 placeholder="Tên đầy đủ">
-          <span style="font-size: 13px">Tối đa 32 kí tự</span>
+
+      <!-- Sửa thông tin -->
+      <div class="panel" *ngIf="!openInformation && !openChangePassword && openUpdateUser">
+        <div class="panel-head">
+          <h5 class="panel-title"><span class="material-icons">edit</span>Chỉnh sửa thông tin</h5>
+          <button type="button" class="btn btn-outline-secondary btn-sm-detail" (click)="toInformation()">Hủy</button>
         </div>
-        <div class="col mt-4">
-          <label>Email:</label>
-          <input type="text" formControlName="email" class="form-control"
-                 placeholder="Email">
-          <span style="font-size: 13px">Tối đa 32 kí tự</span>
-        </div>
-        <div class="col mt-4">
-          <label>Số điện thoại:</label>
-          <input type="text" formControlName="phone" class="form-control"
-                 placeholder="Số điện thoại">
-          <span style="font-size: 13px">Tối đa 32 kí tự</span>
-        </div>
-        <div class="col">
-          <button style="margin-bottom: 10px" class="btn btn-primary mt-4" type="submit">Thay đổi</button>
-        </div>
-      </form>
+        <form [formGroup]="userUpdateForm" (ngSubmit)="updateUser()">
+          <div class="form-grid" style="grid-template-columns: 1fr 1fr">
+            <div class="field span-2">
+              <label>Tên đầy đủ</label>
+              <input type="text" formControlName="fullName" class="form-control" placeholder="Tên đầy đủ">
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input type="text" formControlName="email" class="form-control" placeholder="Email">
+            </div>
+            <div class="field">
+              <label>Số điện thoại</label>
+              <input type="text" formControlName="phone" class="form-control" placeholder="Số điện thoại">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Lưu thay đổi</button>
+            <div id="updateUserError" *ngIf="messageErrorUpdateUser" class="alert alert-danger" role="alert">
+              {{messageErrorUpdateUser}}
+            </div>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 </div>
-<div style="height: 50px" class="row"></div>
-
 <app-snackbar [message]="message"></app-snackbar>
 <button id="snackbarBtn" hidden onclick="myFunction()">Show Snackbar</button>

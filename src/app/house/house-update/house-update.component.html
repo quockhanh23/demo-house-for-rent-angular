@@ -1,80 +1,92 @@
 <app-header></app-header>
 <app-title [message]="title"></app-title>
-<div class="container" style="margin-top: 10px; margin-bottom: 10px">
-    <span tooltip="Quay lại" [routerLink]="['/detailHouse', house?.id]" style="font-size: 35px; cursor: pointer;"
-          class="material-icons hoverYellowColor">arrow_back</span>
-  <div class="row" style="background-color: whitesmoke">
-   <div class="col-12">
-     <form [formGroup]="houseForm" (ngSubmit)="updateHouse()">
-       <div class="row align-items-center">
-         <div class="col mt-4">
-           <label>Tiêu đề <span style="color: red">*</span>:</label>
-           <input formControlName="title" class="form-control" placeholder="Tiêu đề" value="{{house?.title}}">
-           <span style="font-size: 13px">Tối đa 100 kí tự</span>
-         </div>
-       </div>
-       <div class="row align-items-center">
-         <div class="col mt-4">
-           <label>Địa chỉ <span style="color: red">*</span>:</label>
-           <input formControlName="address" class="form-control" placeholder="Địa chỉ">
-           <span style="font-size: 13px">Tối đa 500 kí tự</span>
-         </div>
-       </div>
-       <div class="row align-items-center">
-         <div class="col mt-4">
-           <label>Mô tả:</label>
-           <textarea formControlName="description" class="form-control" placeholder="Mô tả"></textarea>
-           <span style="font-size: 13px">Tối đa 500 kí tự</span>
-         </div>
-       </div>
-       <div class="row align-items-center">
-         <div class="col mt-4">
-           <label>Giá tiền: (VNĐ)</label>
-           <input formControlName="price" type="number" class="form-control" placeholder="Giá tiền">
-         </div>
-         <div class="col mt-4">
-           <label>Số phòng ngủ:</label>
-           <input formControlName="numberOfBedrooms" type="number" class="form-control" placeholder="Số phòng ngủ"
-                  onkeydown="javascript: return ['Backspace','Delete','ArrowLeft','ArrowRight']
+<div class="container plain">
+  <a class="back-link" [routerLink]="['/detailHouse', house?.id]"><span class="material-icons">arrow_back</span>Quay lại trang nhà</a>
+
+  <form [formGroup]="houseForm" (ngSubmit)="updateHouse()">
+    <div class="row">
+      <div class="col-8">
+        <div class="panel">
+          <div class="panel-head"><h5 class="panel-title"><span class="material-icons">edit_note</span>Thông tin cơ bản</h5></div>
+          <div class="form-grid">
+            <div class="field span-4">
+              <label>Tiêu đề <span class="req">*</span></label>
+              <input formControlName="title" class="form-control" placeholder="Tiêu đề">
+              <span class="hint">Tối đa 100 kí tự</span>
+            </div>
+            <div class="field span-4">
+              <label>Địa chỉ <span class="req">*</span></label>
+              <input formControlName="address" class="form-control" placeholder="Số nhà, tên đường">
+              <span class="hint">Tối đa 500 kí tự</span>
+            </div>
+            <div class="field span-4">
+              <label>Mô tả</label>
+              <textarea formControlName="description" class="form-control" rows="4" placeholder="Mô tả"></textarea>
+              <span class="hint">Tối đa 500 kí tự</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h5 class="panel-title"><span class="material-icons">home_work</span>Đặc điểm</h5></div>
+          <div class="form-grid">
+            <div class="field">
+              <label>Giá thuê (đ/tháng)</label>
+              <input formControlName="price" type="number" class="form-control" placeholder="Giá tiền">
+            </div>
+            <div class="field">
+              <label>Diện tích (m²)</label>
+              <input formControlName="acreage" type="number" class="form-control" placeholder="Diện tích">
+            </div>
+            <div class="field">
+              <label>Số phòng ngủ</label>
+              <input formControlName="numberOfBedrooms" type="number" class="form-control" placeholder="Phòng ngủ"
+                     onkeydown="javascript: return ['Backspace','Delete','ArrowLeft','ArrowRight']
                .includes(event.code) ? true : !isNaN(Number(event.key)) && event.code!=='Space'"/>
-         </div>
-         <div class="col mt-4">
-           <label>Số phòng tắm:</label>
-           <input formControlName="numberOfBathrooms" type="number" class="form-control" placeholder="Số phòng tắm"
-                  onkeydown="javascript: return ['Backspace','Delete','ArrowLeft','ArrowRight']
+            </div>
+            <div class="field">
+              <label>Số phòng tắm</label>
+              <input formControlName="numberOfBathrooms" type="number" class="form-control" placeholder="Phòng tắm"
+                     onkeydown="javascript: return ['Backspace','Delete','ArrowLeft','ArrowRight']
                .includes(event.code) ? true : !isNaN(Number(event.key)) && event.code!=='Space'"/>
-         </div>
-         <div class="col mt-4">
-           <label>Diện tích: (M<sup>2</sup>)</label>
-           <input formControlName="acreage" type="number" class="form-control" placeholder="Diện tích ">
-         </div>
-       </div>
-       <div class="row align-items-center">
-         <div class="col mt-4">
-           <fieldset>
-             <label>Nhà vườn:</label>
-             <div>
-               <input type="radio" id="huey" name="drone" value="true"/>
-               <label for="huey">&nbsp;Có</label>
-             </div>
-             <div>
-               <input type="radio" id="dewey" name="drone" value="false" checked/>
-               <label for="dewey">&nbsp;Không</label>
-             </div>
-           </fieldset>
-         </div>
-         <div class="col mt-4">
-           <select id="category">
-             <div *ngFor="let category of categories">
-               <option value="{{category?.id}}">{{category?.name}}</option>
-             </div>
-           </select>
-         </div>
-       </div>
-       <button style="margin-bottom: 10px" class="btn btn-primary" type="submit">Sửa thông tin</button>
-     </form>
-   </div>
-  </div>
+            </div>
+            <div class="field span-2">
+              <label>Nhà vườn</label>
+              <div class="choice">
+                <label for="huey"><input type="radio" id="huey" name="drone" value="true" [checked]="house?.withGarden + '' === 'true'"/>Có</label>
+                <label for="dewey"><input type="radio" id="dewey" name="drone" value="false" [checked]="house?.withGarden + '' !== 'true'"/>Không</label>
+              </div>
+            </div>
+            <div class="field span-2">
+              <label for="category">Thể loại</label>
+              <select id="category" class="custom-select">
+                <option *ngFor="let category of categories" value="{{category?.id}}"
+                        [selected]="category?.id + '' === house?.categoryId + ''">{{category?.name}}</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <div class="panel" style="padding: 0; overflow: hidden">
+          <img src="{{house?.image}}" alt="" style="display: block; width: 100%; height: 200px; object-fit: cover">
+          <div style="padding: 16px 20px">
+            <div class="panel-sub">Khu vực</div>
+            <div style="font-weight: 600">{{house?.district}}, {{house?.province}}</div>
+            <span class="panel-sub" style="display: block; margin-top: 8px; font-size: 12px">Ảnh và khu vực không thay đổi khi sửa tin.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel form-actions" style="margin-top: 0">
+      <button class="btn btn-primary" type="submit">
+        <span class="material-icons" style="font-size: 18px; margin-right: 4px">save</span>Lưu thay đổi
+      </button>
+      <div id="updateHouseError" *ngIf="messageError" class="alert alert-danger" role="alert">{{messageError}}</div>
+    </div>
+  </form>
 </div>
 <app-snackbar [message]="message"></app-snackbar>
 <button id="snackbarBtn" hidden onclick="myFunction()">Show Snackbar</button>
