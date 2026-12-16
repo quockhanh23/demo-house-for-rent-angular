@@ -96,20 +96,6 @@ app-title ~ .container.plain {
   padding-top: 0;
 }
 
-/* Nút "quay lại" đầu trang */
-.material-icons.hoverYellowColor[tooltip="Quay lại"] {
-  color: var(--muted);
-  border-radius: 50%;
-  padding: 4px;
-  font-size: 28px !important;
-  transition: background-color .15s ease, color .15s ease;
-}
-
-.material-icons.hoverYellowColor[tooltip="Quay lại"]:hover {
-  background-color: var(--brand-soft);
-  color: var(--brand) !important;
-}
-
 /* ---------- Nút ---------- */
 .btn {
   border-radius: var(--radius-sm);

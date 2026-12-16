@@ -2,6 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {UserService} from "../../service/user.service";
 import {JwtResponse} from "../../model/jwt-response";
 import {FormBuilder, FormControl, FormGroup} from "@angular/forms";
+import {AuthService} from "../../service/auth.service";
 import {Router} from "@angular/router";
 import {getSnackbar} from "../../app.component";
 
@@ -23,6 +24,7 @@ export class LoginComponent implements OnInit {
   });
 
   constructor(private userService: UserService,
+              private authService: AuthService,
               private formBuilder: FormBuilder,
               private router: Router) {
   }
@@ -39,10 +41,7 @@ export class LoginComponent implements OnInit {
     }
     this.userService.login(loginRequest).subscribe(rs => {
       this.jwtResponse = rs;
-      localStorage.setItem("token", <string>this.jwtResponse.token)
-      localStorage.setItem("username", <string>this.jwtResponse.username)
-      localStorage.setItem("idUser", <string>this.jwtResponse.id)
-      localStorage.setItem("roles", JSON.stringify(this.jwtResponse.roles))
+      this.authService.startSession(rs)
       setTimeout(() => {
         this.router.navigate(['/']).then()
       }, 800);

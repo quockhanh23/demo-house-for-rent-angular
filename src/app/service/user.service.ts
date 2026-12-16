@@ -4,8 +4,9 @@ import {Observable} from "rxjs";
 import {User} from "../model/user";
 import {JwtResponse} from "../model/jwt-response";
 import {UserDTORequest} from "../model/user-dtorequest";
+import {environment} from "../../environments/environment";
 
-const API_URL = "http://localhost:8080/api/users"
+const API_URL = environment.apiUrl + "/users"
 
 @Injectable({
   providedIn: 'root'
@@ -15,13 +16,8 @@ export class UserService {
   constructor(private http: HttpClient) {
   }
 
-  getDetailUser(idUser: any, token: any): Observable<User> {
-    console.log("token getDetailUser: " +  token)
-    return this.http.get<User>(API_URL + `/getDetailUser?idUser=${idUser}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
+  getDetailUser(idUser: any): Observable<User> {
+    return this.http.get<User>(API_URL + `/getDetailUser?idUser=${idUser}`)
   }
 
   login(user: Object): Observable<JwtResponse> {
@@ -32,19 +28,11 @@ export class UserService {
     return this.http.post<User>(API_URL + `/register`, user)
   }
 
-  updateUser(user: Object, token: any): Observable<UserDTORequest> {
-    return this.http.put<UserDTORequest>(API_URL + `/updateUser`, user, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
+  updateUser(user: Object): Observable<UserDTORequest> {
+    return this.http.put<UserDTORequest>(API_URL + `/updateUser`, user)
   }
 
-  changePassword(user: Object, token: any): Observable<UserDTORequest> {
-    return this.http.put<UserDTORequest>(API_URL + `/changePassword`, user, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
+  changePassword(user: Object): Observable<UserDTORequest> {
+    return this.http.put<UserDTORequest>(API_URL + `/changePassword`, user)
   }
 }

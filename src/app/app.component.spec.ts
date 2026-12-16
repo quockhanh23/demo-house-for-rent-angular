@@ -1,15 +1,15 @@
 import {TestBed} from '@angular/core/testing';
-import {RouterTestingModule} from '@angular/router/testing';
+import {componentTestConfig} from '../testing/component-testing';
 import {AppComponent} from './app.component';
+import {FooterComponent} from './share/footer/footer.component';
 
 describe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule
-      ],
+      ...componentTestConfig,
       declarations: [
-        AppComponent
+        AppComponent,
+        FooterComponent
       ],
     }).compileComponents();
   });
@@ -26,10 +26,9 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('house-for-rent-angular');
   });
 
-  it('should render title', () => {
+  it('should render footer', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.content span')?.textContent).toContain('house-for-rent-angular app is running!');
+    expect(fixture.nativeElement.querySelector('app-footer .footer')).toBeTruthy();
   });
 });

@@ -18,7 +18,6 @@ export class TransactionalDetailComponent implements OnInit {
 
   idUserLogin?: any
   idTransactional?: any
-  token?: any
   transactional?: Transactional
   house?: House
   user?: User
@@ -33,7 +32,6 @@ export class TransactionalDetailComponent implements OnInit {
               private activatedRoute: ActivatedRoute,
               private userService: UserService) {
     this.idUserLogin = localStorage.getItem("idUser")
-    this.token = localStorage.getItem("token")
   }
 
   ngOnInit(): void {
@@ -44,7 +42,7 @@ export class TransactionalDetailComponent implements OnInit {
   }
 
   getDetailTransactional() {
-    this.transactionalService.getDetailTransactional(this.idTransactional, this.token).subscribe(rs => {
+    this.transactionalService.getDetailTransactional(this.idTransactional).subscribe(rs => {
       this.transactional = rs;
       if (this.transactional != null) {
         this.transactional.totalAmountActual = Number(this.transactional?.totalAmountActual).toLocaleString('en-US');
@@ -58,16 +56,16 @@ export class TransactionalDetailComponent implements OnInit {
 
   updateTransactional() {
     this.messageError = undefined
-    this.transactionalService.updateTransactional(this.idTransactional, "CONFIRM", this.token).subscribe(() => {
+    this.transactionalService.updateTransactional(this.idTransactional, "CONFIRM").subscribe(() => {
       this.getDetailTransactional();
     }, error => this.showError(error))
   }
 
   hostCancel() {
     this.messageError = undefined
-    this.transactionalService.updateTransactional(this.idTransactional, "CANCELED", this.token).subscribe(rs => {
+    this.transactionalService.updateTransactional(this.idTransactional, "CANCELED").subscribe(rs => {
       this.notificationService
-        .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, this.token, rs?.idUserGuest)
+        .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, rs?.idUserGuest)
         .subscribe()
       this.getDetailTransactional();
     }, error => this.showError(error))
@@ -75,11 +73,6 @@ export class TransactionalDetailComponent implements OnInit {
 
   private showError(error: any) {
     this.messageError = error?.error?.message ?? "Có lỗi xảy ra, vui lòng thử lại"
-  }
-
-  updateStatusHouse(idHouse: any) {
-    this.houseService.updateStatusHouse(idHouse, "INACTIVE", this.token).subscribe(() => {
-    })
   }
 
   getDetailHouse(idHouse: any) {
@@ -90,15 +83,15 @@ export class TransactionalDetailComponent implements OnInit {
   }
 
   getDetailUser(idUser: any) {
-    this.userService.getDetailUser(idUser, this.token).subscribe(rs => {
+    this.userService.getDetailUser(idUser).subscribe(rs => {
       this.user = rs
     })
   }
 
   cancelRental() {
-    this.transactionalService.cancelRental(this.idTransactional, this.idUserLogin, this.token).subscribe(() => {
+    this.transactionalService.cancelRental(this.idTransactional, this.idUserLogin).subscribe(() => {
       this.notificationService
-        .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, this.token, 0)
+        .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, 0)
         .subscribe()
       getSnackbar()
       this.getDetailTransactional();
@@ -109,14 +102,14 @@ export class TransactionalDetailComponent implements OnInit {
 
   checkIn() {
     this.messageError = undefined
-    this.transactionalService.checkIn(this.idTransactional, this.idUserLogin, this.token).subscribe(() => {
+    this.transactionalService.checkIn(this.idTransactional, this.idUserLogin).subscribe(() => {
       this.getDetailTransactional();
     }, error => this.showError(error))
   }
 
   checkOut() {
     this.messageError = undefined
-    this.transactionalService.updateTransactional(this.idTransactional, "COMPLETED", this.token)
+    this.transactionalService.updateTransactional(this.idTransactional, "COMPLETED")
       .subscribe(() => {
         this.getDetailTransactional();
       }, error => this.showError(error))

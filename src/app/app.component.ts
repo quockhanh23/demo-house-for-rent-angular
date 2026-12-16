@@ -1,6 +1,4 @@
 import {Component} from '@angular/core';
-import {HttpErrorResponse} from "@angular/common/http";
-import {Router} from "@angular/router";
 import {AbstractControl, ValidationErrors, ValidatorFn} from "@angular/forms";
 import {environment} from "../environments/environment";
 
@@ -24,12 +22,6 @@ export enum ActionNotification {
   reviewHouse = '5'
 }
 
-export function triggerSnackbarBtn() {
-  window.onload = function () {
-    (document.getElementById('snackbarBtn') as HTMLSelectElement).click();
-  };
-}
-
 export function getSnackbar() {
   let x = document.getElementById("snackbar");
   // @ts-ignore
@@ -38,21 +30,6 @@ export function getSnackbar() {
     // @ts-ignore
     x.className = x.className.replace("show", "");
   }, 3000);
-}
-
-export function checkTokenValid(error: any, router: Router) {
-  if (error instanceof HttpErrorResponse) {
-    // 401: token hết hạn/không hợp lệ (backend trả kèm header CORS); 0: giữ lại để tương thích
-    if (error.status === 401 || error.status === 0) {
-      localStorage.removeItem("token")
-      localStorage.removeItem("username")
-      localStorage.removeItem("idUser")
-      localStorage.removeItem("roles")
-      router.navigate(['/login']).then(rs => {
-        console.log("checkTokenValid navigate to login: " + rs)
-      })
-    }
-  }
 }
 
 export function whitespaceValidator(): ValidatorFn {

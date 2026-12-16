@@ -1,4 +1,3 @@
-<app-header></app-header>
 <app-title [message]="title"></app-title>
 <div class="container plain" style="max-width: 990px">
   <a class="back-link" [routerLink]="['/detailHouse', idHouse]"><span class="material-icons">arrow_back</span>Quay lại trang nhà</a>
@@ -9,7 +8,7 @@
       <span class="panel-sub">Tin này có thông tin sai, lừa đảo hoặc không phù hợp? Hãy cho chúng tôi biết, quản trị viên sẽ xem xét.</span>
       <div class="field">
         <label for="content">Nội dung báo cáo <span class="req">*</span></label>
-        <textarea placeholder="Mô tả vấn đề bạn gặp phải..." id="content" class="form-control" rows="6"></textarea>
+        <textarea placeholder="Mô tả vấn đề bạn gặp phải..." id="content" [(ngModel)]="content" class="form-control" rows="6"></textarea>
         <span class="hint">Tối đa 500 kí tự</span>
       </div>
       <div *ngIf="messageError != null" class="alert alert-danger" role="alert">{{messageError}}</div>
@@ -21,4 +20,3 @@
   </div>
 </div>
 <app-snackbar [message]="message"></app-snackbar>
-<button id="snackbarBtn" hidden onclick="myFunction()">Show Snackbar</button>

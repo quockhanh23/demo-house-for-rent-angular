@@ -17,7 +17,6 @@ export class UserDetailComponent implements OnInit {
   user?: User
   idUserLogin?: any
   idUser?: any
-  token?: any
   openChangePassword = false
   openInformation = true
   openUpdateUser = false
@@ -25,6 +24,7 @@ export class UserDetailComponent implements OnInit {
   messageErrorUpdateUser?: string
   messageError?: string
   message = ""
+  month = "1"
   total = ""
   urlNextPage = ""
 
@@ -77,8 +77,7 @@ export class UserDetailComponent implements OnInit {
 
   totalMonthly() {
     this.messageError = undefined
-    let month = (document.getElementById("month") as HTMLSelectElement).value;
-    this.transactionalService.totalMonthly(this.idUser, month, this.token).subscribe(rs => {
+    this.transactionalService.totalMonthly(this.idUser, this.month).subscribe(rs => {
       this.total = Number(rs).toLocaleString('en-US')
     }, error => {
       this.messageError = error?.error?.message ?? "Không lấy được doanh số"
@@ -87,8 +86,7 @@ export class UserDetailComponent implements OnInit {
 
   getDetailUser(idUser: any) {
     this.messageError = undefined
-    this.token = localStorage.getItem("token")
-    this.userService.getDetailUser(idUser, this.token).subscribe(rs => {
+    this.userService.getDetailUser(idUser).subscribe(rs => {
       // Bỏ qua phản hồi trễ của lần tải trước nếu người dùng đã chuyển sang trang khác
       if (String(idUser) !== String(this.idUser)) return
       this.user = rs
@@ -118,7 +116,7 @@ export class UserDetailComponent implements OnInit {
       newPassword: this.changePasswordForm.value.newPassword,
       confirmNewPassword: this.changePasswordForm.value.confirmNewPassword
     }
-    this.userService.changePassword(request, this.token).subscribe(() => {
+    this.userService.changePassword(request).subscribe(() => {
       this.message = "Đổi mật khẩu thành công!"
       this.changePasswordForm.reset()
       getSnackbar()
@@ -140,7 +138,7 @@ export class UserDetailComponent implements OnInit {
       fullName: this.userUpdateForm.value.fullName,
       id: this.idUserLogin
     }
-    this.userService.updateUser(request, this.token).subscribe(rs => {
+    this.userService.updateUser(request).subscribe(rs => {
       this.message = "Thay đổi thông tin thành công!"
       this.user = rs
       getSnackbar()

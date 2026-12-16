@@ -1,6 +1,7 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {ReportCreateComponent} from './report-create.component';
+import {componentTestConfig} from '../../../testing/component-testing';
 
 describe('ReportCreateComponent', () => {
   let component: ReportCreateComponent;
@@ -8,6 +9,7 @@ describe('ReportCreateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      ...componentTestConfig,
       declarations: [ ReportCreateComponent ]
     })
     .compileComponents();

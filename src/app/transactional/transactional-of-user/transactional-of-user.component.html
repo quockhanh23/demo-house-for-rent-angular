@@ -1,4 +1,3 @@
-<app-header></app-header>
 <app-title [message]="title"></app-title>
 <div class="container plain">
   <a class="back-link" [routerLink]="['/detailUser', idUser]"><span class="material-icons">arrow_back</span>Trang cá nhân</a>
@@ -38,11 +37,6 @@
     <button class="btn btn-primary" [routerLink]="['/']">Tìm nhà ngay</button>
   </div>
 
-  <div class="pager" *ngIf="transactionalHistoryUsers?.length">
-    <span class="pager-text">Trang {{currentPageAddOne}}/{{page?.page?.totalPages || 1}} · {{page?.page?.totalElements}} nhà</span>
-    <div>
-      <button type="button" class="pg-btn" title="Trang trước" (click)="previousPage()"><span class="material-icons">chevron_left</span></button>
-      <button type="button" class="pg-btn" title="Trang sau" (click)="nextPage()"><span class="material-icons">chevron_right</span></button>
-    </div>
-  </div>
+  <app-pager *ngIf="transactionalHistoryUsers?.length" [page]="currentPage" [totalPages]="page?.page?.totalPages"
+             [summary]="page?.page?.totalElements + ' nhà'" (pageChange)="goToPage($event)"></app-pager>
 </div>

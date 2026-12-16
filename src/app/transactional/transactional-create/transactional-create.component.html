@@ -1,4 +1,3 @@
-<app-header></app-header>
 <app-title [message]="title"></app-title>
 <div class="container plain">
   <a class="back-link" [routerLink]="['/detailHouse', idHouse]"><span class="material-icons">arrow_back</span>Quay lại trang nhà</a>
@@ -20,11 +19,11 @@
         <div class="form-grid" style="grid-template-columns: 1fr 1fr">
           <div class="field">
             <label for="startDate">Ngày bắt đầu thuê <span class="req">*</span></label>
-            <input id="startDate" type="date" class="form-control">
+            <input id="startDate" [(ngModel)]="startDate" type="date" class="form-control">
           </div>
           <div class="field">
             <label for="endDate">Ngày kết thúc <span class="req">*</span></label>
-            <input id="endDate" type="date" class="form-control">
+            <input id="endDate" [(ngModel)]="endDate" type="date" class="form-control">
           </div>
         </div>
         <span class="panel-sub" style="display: block; margin-top: 8px">Tiền thuê tính theo ngày = giá tháng / 30. Chủ nhà sẽ xác nhận đơn của bạn.</span>
@@ -59,4 +58,3 @@
   </div>
 </div>
 <app-snackbar [message]="message"></app-snackbar>
-<button id="snackbarBtn" hidden onclick="myFunction()">Show Snackbar</button>

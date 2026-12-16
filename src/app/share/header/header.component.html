@@ -30,7 +30,8 @@
 
       <ng-container *ngIf="idUser">
         <div class="dropdown">
-          <button type="button" class="icon-circle" data-toggle="dropdown" title="Thông báo">
+          <button type="button" class="icon-circle" data-toggle="dropdown" title="Thông báo"
+                  (click)="getAllNotificationByIdUser()">
             <span class="material-icons">notifications</span>
             <span *ngIf="count" class="badge-count">{{count > 99 ? '99+' : count}}</span>
           </button>

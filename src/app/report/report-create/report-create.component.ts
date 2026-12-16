@@ -12,8 +12,8 @@ export class ReportCreateComponent implements OnInit {
 
   idUserLogin?: any
   idHouse?: any
-  token?: any
   messageError?: any
+  content = ""
   message = messageSuccess
   title = "Tạo mới báo cáo vi phạm"
 
@@ -21,7 +21,6 @@ export class ReportCreateComponent implements OnInit {
               private activatedRoute: ActivatedRoute,
               private router: Router) {
     this.idUserLogin = localStorage.getItem("idUser")
-    this.token = localStorage.getItem("token")
   }
 
   ngOnInit(): void {
@@ -36,7 +35,7 @@ export class ReportCreateComponent implements OnInit {
       this.messageError = "Bạn cần đăng nhập để báo cáo"
       return
     }
-    let content = ((document.getElementById("content") as HTMLTextAreaElement)?.value ?? "").trim()
+    let content = this.content.trim()
     if (content == "") {
       this.messageError = "Nội dung báo cáo không được để trống"
       return
@@ -51,7 +50,7 @@ export class ReportCreateComponent implements OnInit {
       content: content,
     }
     // Backend /createReport đã tự tạo thông báo cho chủ nhà, không gọi createNotification ở đây để tránh trùng
-    this.reportService.createReport(report, this.token).subscribe(() => {
+    this.reportService.createReport(report).subscribe(() => {
       this.router.navigate(['/detailHouse', this.idHouse]).then()
     }, errorObject => {
       this.messageError = errorObject?.error?.message ?? "Gửi báo cáo thất bại, vui lòng thử lại"

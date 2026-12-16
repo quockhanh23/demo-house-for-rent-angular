@@ -1,4 +1,3 @@
-<app-header></app-header>
 <app-title [message]="title"></app-title>
 <div class="container plain">
   <div class="d-flex align-items-center justify-content-between">
@@ -38,17 +37,14 @@
     </div>
   </div>
 
-  <div *ngIf="size == 0" class="panel empty-state">
+  <div *ngIf="messageError" class="alert alert-danger" role="alert">{{messageError}}</div>
+
+  <div *ngIf="size === 0 && !messageError" class="panel empty-state">
     <span class="material-icons">home_work</span>
     <p>Bạn chưa đăng tin cho thuê nào</p>
     <button class="btn btn-primary" [routerLink]="['/createHouse']">Đăng tin ngay</button>
   </div>
 
-  <div class="pager" *ngIf="size">
-    <span class="pager-text">Trang {{currentPageAddOne}}/{{page?.page?.totalPages || 1}} · {{page?.page?.totalElements}} tin</span>
-    <div>
-      <button type="button" class="pg-btn" title="Trang trước" (click)="previousPage()"><span class="material-icons">chevron_left</span></button>
-      <button type="button" class="pg-btn" title="Trang sau" (click)="nextPage()"><span class="material-icons">chevron_right</span></button>
-    </div>
-  </div>
+  <app-pager *ngIf="size" [page]="currentPage" [totalPages]="page?.page?.totalPages"
+             [summary]="page?.page?.totalElements + ' tin'" (pageChange)="goToPage($event)"></app-pager>
 </div>

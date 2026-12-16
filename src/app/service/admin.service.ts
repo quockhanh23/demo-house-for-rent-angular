@@ -2,8 +2,9 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from "@angular/common/http";
 import {Observable} from "rxjs";
 import {User} from "../model/user";
+import {environment} from "../../environments/environment";
 
-const API_URL = "http://localhost:8080/api/admins"
+const API_URL = environment.apiUrl + "/admins"
 
 @Injectable({
   providedIn: 'root'
@@ -21,13 +22,9 @@ export class AdminService {
     return this.http.put<any>(API_URL + `/actionUser?idAdmin=${idAdmin}&action=${action}&idUser=${idUser}`, {},)
   }
 
-  getAllRepost(idAdmin: any, token: any, searchText: any): Observable<any> {
+  getAllRepost(idAdmin: any, searchText: any): Observable<any> {
     return this.http.get<any>(API_URL +
-      `/getAllRepost?idAdmin=${idAdmin}&searchText=${encodeURIComponent(searchText ?? "")}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
+      `/getAllRepost?idAdmin=${idAdmin}&searchText=${encodeURIComponent(searchText ?? "")}`)
   }
 
 }

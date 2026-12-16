@@ -3,8 +3,9 @@ import {HttpClient} from "@angular/common/http";
 import {Observable} from "rxjs";
 import {PageComment} from "../model/page-comment";
 import {Comment} from "../model/comment";
+import {environment} from "../../environments/environment";
 
-const API_URL = "http://localhost:8080/api/comments"
+const API_URL = environment.apiUrl + "/comments"
 
 @Injectable({
   providedIn: 'root'
@@ -14,20 +15,12 @@ export class CommentService {
   constructor(private http: HttpClient) {
   }
 
-  getAllCommentByHouseId(houseId: any, page: any, size: any, token: any): Observable<PageComment> {
+  getAllCommentByHouseId(houseId: any, page: any, size: any): Observable<PageComment> {
     return this.http.get<PageComment>(API_URL +
-      `/getAllCommentByHouseId?houseId=${houseId}&page=${page}&size=${size}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
+      `/getAllCommentByHouseId?houseId=${houseId}&page=${page}&size=${size}`)
   }
 
-  createComment(comment: Comment, token: string): Observable<any> {
-    return this.http.post<any>(API_URL + `/createComment`, comment, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
+  createComment(comment: Comment): Observable<any> {
+    return this.http.post<any>(API_URL + `/createComment`, comment)
   }
 }

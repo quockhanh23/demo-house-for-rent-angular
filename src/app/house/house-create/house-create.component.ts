@@ -1,6 +1,5 @@
 import {Component, OnInit} from '@angular/core';
 import {FormBuilder, FormControl, FormGroup, Validators} from "@angular/forms";
-import {UserService} from "../../service/user.service";
 import {HouseService} from "../../service/house.service";
 import {CategoriesService} from "../../service/categories.service";
 import {Category} from "../../model/category";
@@ -10,6 +9,7 @@ import {House} from "../../model/house";
 import {Router} from "@angular/router";
 import {getSnackbar, whitespaceValidator} from "../../app.component";
 import {UploadImageService} from "../../service/upload-image.service";
+import {Subscription} from "rxjs";
 
 @Component({
   selector: 'app-house-create',
@@ -23,19 +23,17 @@ export class HouseCreateComponent implements OnInit {
   responseDataProvince?: LocationDTO
   responseDataDistrict?: LocationDTO
   responseDataWards?: LocationDTO
-  selectedProvince?: string
-  selectedDistrict?: string
   house?: House
   messageError?: string
   messageErrorImage?: string
   message = "Thao tác thành công!"
   title = "Đăng tin cho thuê nhà"
-  file?: File;
-  fileUrl?: any
-  checkUploadImage = false
-  checkFile = false
-  uploadSuccess = false
+  uploading = false
+  submitting = false
   value?: string
+  private uploadRequest?: Subscription
+  private districtRequest?: Subscription
+  private wardRequest?: Subscription
 
   houseForm: FormGroup = this.formBuilder.group({
     title: new FormControl('', [Validators.required, whitespaceValidator()]),
@@ -46,10 +44,14 @@ export class HouseCreateComponent implements OnInit {
     numberOfBathrooms: new FormControl(''),
     acreage: new FormControl(''),
     description: new FormControl('', [Validators.required, whitespaceValidator()]),
+    withGarden: new FormControl('false'),
+    categoryId: new FormControl(''),
+    provinceId: new FormControl(''),
+    districtId: new FormControl(''),
+    wardId: new FormControl(''),
   });
 
-  constructor(private userService: UserService,
-              private formBuilder: FormBuilder,
+  constructor(private formBuilder: FormBuilder,
               private uploadImageService: UploadImageService,
               private router: Router,
               private addressService: AddressService,
@@ -61,149 +63,115 @@ export class HouseCreateComponent implements OnInit {
   ngOnInit(): void {
     this.getAllCategory();
     this.getAllProvince();
+    this.houseForm.get('provinceId')?.valueChanges.subscribe(id => this.getAllDistrictByIdProvince(id))
+    this.houseForm.get('districtId')?.valueChanges.subscribe(id => this.getAllWardsByIdDistrict(id))
   }
 
   getAllProvince() {
     this.addressService.getAllProvince().subscribe(rs => {
       this.responseDataProvince = rs;
+    }, () => {
+      this.messageError = "Không tải được danh sách tỉnh/thành, vui lòng tải lại trang"
     })
   }
 
-  getAllDistrictByIdProvince() {
-    this.responseDataWards = undefined;
+  getAllDistrictByIdProvince(provinceId: string) {
+    this.districtRequest?.unsubscribe()
+    this.wardRequest?.unsubscribe()
     this.responseDataDistrict = undefined;
-    const id = (document.getElementById("1") as HTMLSelectElement).value;
-    this.addressService.getAllDistrictByIdProvince(id).subscribe(rs => {
+    this.responseDataWards = undefined;
+    this.houseForm.patchValue({districtId: '', wardId: ''}, {emitEvent: false})
+    this.districtRequest = this.addressService.getAllDistrictByIdProvince(provinceId).subscribe(rs => {
       this.responseDataDistrict = rs;
     })
   }
 
-  getAllWardsByIdDistrict() {
-    const id = (document.getElementById("2") as HTMLSelectElement).value;
-    this.addressService.getAllWardsByIdDistrict(id).subscribe(rs => {
+  getAllWardsByIdDistrict(districtId: string) {
+    this.wardRequest?.unsubscribe()
+    this.responseDataWards = undefined;
+    this.houseForm.patchValue({wardId: ''}, {emitEvent: false})
+    this.wardRequest = this.addressService.getAllWardsByIdDistrict(districtId).subscribe(rs => {
       this.responseDataWards = rs;
+      // Mặc định chọn phường/xã đầu tiên
+      this.houseForm.patchValue({wardId: rs?.data?.[0]?.id ?? ''}, {emitEvent: false})
     })
   }
 
   getAllCategory() {
     this.categoriesService.getAll().subscribe(rs => {
       this.categories = rs;
+      // Mặc định chọn thể loại đầu tiên
+      this.houseForm.patchValue({categoryId: rs?.[0]?.id ?? ''})
     })
   }
 
   selectFile(event: any) {
-    this.file = event.target.files.item(0);
-    if (this.file != null) {
-      const reader = new FileReader();
-      reader.onload = (e: ProgressEvent<FileReader>) => {
-        this.fileUrl = e.target?.result;
-      };
-      reader.readAsDataURL(this.file);
-      this.checkFile = false;
-      this.checkUploadImage = true
-      this.uploadFile(this.file);
-      this.uploadSuccess = true
-    }
+    const file: File | null = event.target.files.item(0);
+    // Cho phép chọn lại đúng file vừa upload lỗi (nếu không, trình duyệt không bắn sự kiện change)
+    event.target.value = ''
+    if (file != null) this.uploadFile(file);
   }
 
-  uploadFile(file: File): boolean {
-    if (this.file == undefined) {
-      this.checkFile = true;
-      return false;
-    }
-    this.uploadImageService.upload(file).subscribe(rs => {
+  uploadFile(file: File) {
+    // Hủy lần upload trước và bỏ ảnh cũ để không đăng tin kèm nhầm ảnh
+    this.uploadRequest?.unsubscribe()
+    this.value = undefined
+    this.messageErrorImage = undefined
+    this.uploading = true
+    this.uploadRequest = this.uploadImageService.upload(file).subscribe(rs => {
       this.value = rs
-      this.messageErrorImage = undefined
-      console.log(" this.value:" + this.value)
-      return true;
-    }, error => {
-      this.file = undefined;
-      this.value = undefined;
-      console.log("lỗi uploadFile:" + JSON.stringify(error))
-      return false;
+      this.uploading = false
+    }, () => {
+      this.uploading = false
+      this.messageErrorImage = "Tải ảnh lên thất bại, vui lòng chọn lại ảnh"
     })
-    return false;
   }
 
   createHouse() {
+    if (this.submitting || this.uploading) return
+    this.messageError = undefined
     if (this.value == null) {
       this.messageErrorImage = "bạn chưa upload ảnh"
       return
     }
-    let category = (document.getElementById("category") as HTMLSelectElement).value;
-    let value;
-    // @ts-ignore
-    if (document.getElementById('huey').checked) {
-      value = (document.getElementById('huey') as HTMLSelectElement).value;
+    const form = this.houseForm.value
+    // Vài huyện đảo không có cấp xã nên chỉ bắt buộc khi danh sách có dữ liệu
+    if (!form.provinceId || !form.districtId || (this.responseDataWards?.data?.length && !form.wardId)) {
+      this.messageError = "Vui lòng chọn đầy đủ Tỉnh/Thành phố, Quận/Huyện và Phường/Xã"
+      return
     }
-    // @ts-ignore
-    if (document.getElementById('dewey').checked) {
-      value = (document.getElementById('dewey') as HTMLSelectElement).value;
-    }
-    let province = (document.getElementById('1') as HTMLSelectElement).value;
-    let district = (document.getElementById('2') as HTMLSelectElement).value;
-    let ward = (document.getElementById('3') as HTMLSelectElement).value;
-
     let house = {
-      title: this.houseForm.value.title,
-      name: this.houseForm.value.name,
-      address: this.houseForm.value.address,
-      price: this.houseForm.value.price,
-      numberOfBedrooms: this.houseForm.value.numberOfBedrooms,
-      numberOfBathrooms: this.houseForm.value.numberOfBathrooms,
-      acreage: this.houseForm.value.acreage,
-      description: this.houseForm.value.description,
+      title: form.title,
+      name: form.name,
+      address: form.address,
+      price: form.price,
+      numberOfBedrooms: form.numberOfBedrooms,
+      numberOfBathrooms: form.numberOfBathrooms,
+      acreage: form.acreage,
+      description: form.description,
       idUser: this.idUser,
-      categoryId: category,
-      withGarden: value,
-      province: this.getProvinceNameById(province),
-      district: this.getDistrictNameById(district),
-      ward: this.getWardNameById(ward),
+      categoryId: form.categoryId,
+      withGarden: form.withGarden,
+      province: this.getLocationName(this.responseDataProvince, form.provinceId),
+      district: this.getLocationName(this.responseDataDistrict, form.districtId),
+      ward: this.getLocationName(this.responseDataWards, form.wardId),
       image: this.value
     }
-    let token = localStorage.getItem("token")
-    if (null == token) token = ""
-    this.houseService.createHouse(house, token).subscribe(rs => {
+    this.submitting = true
+    // Thành công: giữ nút khóa cho tới khi chuyển trang để không tạo tin trùng
+    this.houseService.createHouse(house).subscribe(rs => {
       this.house = rs
       setTimeout(() => {
         this.router.navigate(["/detailHouse", this.house?.id]).then()
       }, 500);
       getSnackbar()
     }, error => {
-      this.messageError = error.error.message
+      this.submitting = false
+      this.messageError = error?.error?.message ?? "Đăng tin thất bại, vui lòng thử lại"
     })
   }
 
-  getProvinceNameById(id: any): string {
-    if (this.responseDataProvince?.data != null) {
-      for (let i = 0; i < this.responseDataProvince?.data?.length; i++) {
-        if (this.responseDataProvince?.data[i].id == id) {
-          return this.responseDataProvince?.data[i].name
-        }
-      }
-    }
-    return ""
-  }
-
-  getDistrictNameById(id: any): string {
-    if (this.responseDataDistrict?.data != null) {
-      for (let i = 0; i < this.responseDataDistrict?.data?.length; i++) {
-        if (this.responseDataDistrict?.data[i].id == id) {
-          return this.responseDataDistrict?.data[i].name
-        }
-      }
-    }
-    return ""
-  }
-
-  getWardNameById(id: any): string {
-    if (this.responseDataWards?.data != null) {
-      for (let i = 0; i < this.responseDataWards?.data?.length; i++) {
-        if (this.responseDataWards?.data[i].id == id) {
-          return this.responseDataWards?.data[i].name
-        }
-      }
-    }
-    return ""
+  private getLocationName(location: LocationDTO | undefined, id: string): string {
+    return location?.data?.find(item => String(item.id) === String(id))?.name ?? ""
   }
 }

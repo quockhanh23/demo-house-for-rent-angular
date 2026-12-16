@@ -2,8 +2,9 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from "@angular/common/http";
 import {Observable} from "rxjs";
 import {Category} from "../model/category";
+import {environment} from "../../environments/environment";
 
-const API_URL = "http://localhost:8080/api/categories"
+const API_URL = environment.apiUrl + "/categories"
 
 @Injectable({
   providedIn: 'root'

@@ -1,14 +1,13 @@
-<app-header></app-header>
 <app-title [message]="title"></app-title>
 <div class="container plain" style="margin-top: 30px; margin-bottom: 10px">
   <div class="search-panel">
     <div class="search-box">
       <span class="material-icons search-icon">search</span>
-      <input #searchInput id="search" type="text" class="search-input" autocomplete="off"
+      <input id="search" [(ngModel)]="keyword" type="text" class="search-input" autocomplete="off"
              placeholder="Tìm theo địa chỉ, quận/huyện, giá tiền..."
-             aria-label="Tìm kiếm nhà" (input)="0" (keyup.enter)="getAllHousePage(0, 10, sortByValue, directionValue)">
-      <button *ngIf="searchInput.value" type="button" class="clear-btn" title="Xoá từ khoá"
-              (click)="searchInput.value = ''; getAllHousePage(0, 10, sortByValue, directionValue)">
+             aria-label="Tìm kiếm nhà" (keyup.enter)="getAllHousePage(0, 10, sortByValue, directionValue)">
+      <button *ngIf="keyword" type="button" class="clear-btn" title="Xoá từ khoá"
+              (click)="keyword = ''; getAllHousePage(0, 10, sortByValue, directionValue)">
         <span class="material-icons">close</span>
       </button>
       <button (click)="getAllHousePage(0, 10, sortByValue, directionValue)" class="btn search-btn" type="button">
@@ -103,15 +102,9 @@
   </div>
   <div class="row" *ngIf="page?.page?.totalElements">
     <div class="col-9">
-      <div class="pager">
-        <span class="pager-text">Trang {{currentPageAddOne}}/{{page?.page?.totalPages || 1}} · {{page?.page?.totalElements}} nhà</span>
-        <div>
-          <button type="button" class="pg-btn" title="Trang trước" (click)="previousPage()"><span class="material-icons">chevron_left</span></button>
-          <button type="button" class="pg-btn" title="Trang sau" (click)="nextPage()"><span class="material-icons">chevron_right</span></button>
-        </div>
-      </div>
+      <app-pager [page]="currentPage" [totalPages]="page?.page?.totalPages"
+                 [summary]="page?.page?.totalElements + ' nhà'" (pageChange)="goToPage($event)"></app-pager>
     </div>
   </div>
 </div>
 <app-snackbar [message]="message"></app-snackbar>
-<button id="snackbarBtn" hidden onclick="myFunction()">Show Snackbar</button>

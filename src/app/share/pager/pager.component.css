@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+.pg-btn:disabled {
+  opacity: .4;
+  pointer-events: none;
+}

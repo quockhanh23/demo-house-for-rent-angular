@@ -1,4 +1,3 @@
-<app-header></app-header>
 <app-title [message]="title"></app-title>
 <div class="container plain">
   <a class="back-link" [routerLink]="['/detailHouse', house?.id]"><span class="material-icons">arrow_back</span>Quay lại trang nhà</a>
@@ -53,15 +52,14 @@
             <div class="field span-2">
               <label>Nhà vườn</label>
               <div class="choice">
-                <label for="huey"><input type="radio" id="huey" name="drone" value="true" [checked]="house?.withGarden + '' === 'true'"/>Có</label>
-                <label for="dewey"><input type="radio" id="dewey" name="drone" value="false" [checked]="house?.withGarden + '' !== 'true'"/>Không</label>
+                <label for="huey"><input type="radio" id="huey" formControlName="withGarden" value="true"/>Có</label>
+                <label for="dewey"><input type="radio" id="dewey" formControlName="withGarden" value="false"/>Không</label>
               </div>
             </div>
             <div class="field span-2">
               <label for="category">Thể loại</label>
-              <select id="category" class="custom-select">
-                <option *ngFor="let category of categories" value="{{category?.id}}"
-                        [selected]="category?.id + '' === house?.categoryId + ''">{{category?.name}}</option>
+              <select id="category" formControlName="categoryId" class="custom-select">
+                <option *ngFor="let category of categories" value="{{category?.id}}">{{category?.name}}</option>
               </select>
             </div>
           </div>
@@ -89,4 +87,3 @@
   </form>
 </div>
 <app-snackbar [message]="message"></app-snackbar>
-<button id="snackbarBtn" hidden onclick="myFunction()">Show Snackbar</button>

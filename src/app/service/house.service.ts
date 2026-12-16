@@ -4,8 +4,9 @@ import {Observable} from "rxjs";
 import {Page} from "../model/page";
 import {House} from "../model/house";
 import {CountAddress} from "../model/count-address";
+import {environment} from "../../environments/environment";
 
-const API_URL = "http://localhost:8080/api/houses"
+const API_URL = environment.apiUrl + "/houses"
 
 @Injectable({
   providedIn: 'root'
@@ -48,27 +49,11 @@ export class HouseService {
     return this.http.get<House[]>(API_URL + `/getAllHouseByDistrict?district=${encodeURIComponent(district ?? "")}`, {})
   }
 
-  createHouse(house: House, token: string): Observable<any> {
-    return this.http.post<any>(API_URL + `/createHouse`, house, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
+  createHouse(house: House): Observable<any> {
+    return this.http.post<any>(API_URL + `/createHouse`, house)
   }
 
-  updateHouse(house: House, idHouse: any, token: string): Observable<any> {
-    return this.http.put<any>(API_URL + `/updateHouse?idHouse=${idHouse}`, house, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
-  }
-
-  updateStatusHouse(idHouse: any, status: string, token: string): Observable<any> {
-    return this.http.put<any>(API_URL + `/updateStatusHouse?idHouse=${idHouse}&status=${status}`, {}, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      }
-    })
+  updateHouse(house: House, idHouse: any): Observable<any> {
+    return this.http.put<any>(API_URL + `/updateHouse?idHouse=${idHouse}`, house)
   }
 }

@@ -1,6 +1,7 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {AdminPageComponent} from './admin-page.component';
+import {componentTestConfig} from '../../../testing/component-testing';
 
 describe('AdminPageComponent', () => {
   let component: AdminPageComponent;
@@ -8,6 +9,7 @@ describe('AdminPageComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      ...componentTestConfig,
       declarations: [ AdminPageComponent ]
     })
     .compileComponents();

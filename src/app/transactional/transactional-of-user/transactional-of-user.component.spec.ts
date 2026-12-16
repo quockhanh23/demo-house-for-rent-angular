@@ -1,6 +1,7 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {TransactionalOfUserComponent} from './transactional-of-user.component';
+import {componentTestConfig} from '../../../testing/component-testing';
 
 describe('TransactionalOfUserComponent', () => {
   let component: TransactionalOfUserComponent;
@@ -8,6 +9,7 @@ describe('TransactionalOfUserComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      ...componentTestConfig,
       declarations: [ TransactionalOfUserComponent ]
     })
     .compileComponents();

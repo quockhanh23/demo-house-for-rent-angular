@@ -13,18 +13,14 @@ export class HouseOfUserComponent implements OnInit {
 
   title = "Danh sách nhà đã đăng cho thuê của bạn"
   idUser?: any
-  token?: any
   houses?: House[]
   page?: Page
-  size?: number = 0
-  currentPage?: number = 0;
-  currentPageAddOne?: number = 1;
-  previousPageNumber?: number = 1;
-  currentNumber?: number = 2;
-  nextPageNumber?: number = 3;
+  // undefined = chưa tải xong, 0 = đã tải và không có tin nào
+  size?: number
+  messageError?: string
+  currentPage = 0;
 
   constructor(private houseService: HouseService) {
-    this.token = localStorage.getItem("token")
     this.idUser = localStorage.getItem("idUser")
     environment.previousUrl = window.location.pathname;
   }
@@ -34,6 +30,7 @@ export class HouseOfUserComponent implements OnInit {
   }
 
   getAllHouseOfUser(page: any, size: any) {
+    this.messageError = undefined
     this.houseService.getAllHouseOfUser(page, size, this.idUser).subscribe(rs => {
       this.page = rs;
       this.houses = this.page?.content
@@ -42,38 +39,14 @@ export class HouseOfUserComponent implements OnInit {
           this.houses[i].price = Number(this.houses[i].price).toLocaleString('en-US');
         }
       }
-      this.size = this.houses?.length
+      this.size = this.houses?.length ?? 0
     }, error => {
-      console.log("error: " + error.error.message)
+      this.messageError = error?.error?.message ?? "Không tải được danh sách nhà, vui lòng thử lại"
     })
   }
 
-  previousPage() {
-    if (this.currentPage != null && this.currentPage > 0) {
-      this.currentPage--;
-      this.currentPageAddOne = this.currentPage + 1
-      this.getAllHouseOfUser(this.currentPage, 10);
-      if (this.currentPage == 0 || this.currentPage == 1) {
-        this.currentNumber = 2
-        this.previousPageNumber = 1
-        this.nextPageNumber = 3
-      } else {
-        this.currentNumber = this.currentPage + 1
-        this.previousPageNumber = this.currentPage
-        this.nextPageNumber = this.currentPage + 2
-      }
-    }
-  }
-
-  nextPage() {
-    if (this.houses == null || this.houses?.length == 0) return
-    if (this.currentPage != null && this.currentPage + 1 < (this.page?.page?.totalPages ?? 0)) {
-      this.currentPage++;
-      this.currentPageAddOne = this.currentPage + 1
-      this.getAllHouseOfUser(this.currentPage, 10);
-      this.currentNumber = this.currentPage + 1
-      this.previousPageNumber = this.currentPage
-      this.nextPageNumber = this.currentPage + 2
-    }
+  goToPage(page: number) {
+    this.currentPage = page
+    this.getAllHouseOfUser(page, 10)
   }
 }

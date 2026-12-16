@@ -16,7 +16,6 @@ export class TransactionalCreateComponent implements OnInit {
 
   idUserLogin?: any
   idHouse?: any
-  token?: any
   transactional?: Transactional
   houseDetail?: House
   houses?: House[]
@@ -24,6 +23,8 @@ export class TransactionalCreateComponent implements OnInit {
   message = messageSuccess
   title = "Đăng ký thuê nhà"
   loading = false;
+  startDate = ""
+  endDate = ""
 
   constructor(private transactionalService: TransactionalService,
               private notificationService: NotificationService,
@@ -31,7 +32,6 @@ export class TransactionalCreateComponent implements OnInit {
               private houseService: HouseService,
               private router: Router) {
     this.idUserLogin = localStorage.getItem("idUser")
-    this.token = localStorage.getItem("token")
   }
 
   ngOnInit(): void {
@@ -47,29 +47,27 @@ export class TransactionalCreateComponent implements OnInit {
   }
 
   createTransactional() {
+    if (this.loading) return
     this.loading = true;
     this.messageError = null;
-    let startDate = (document.getElementById("startDate") as HTMLSelectElement).value
-    let endDate = (document.getElementById("endDate") as HTMLSelectElement).value
-
     let transactional = {
       idHouse: this.idHouse,
       idUserGuest: this.idUserLogin,
-      startTime: startDate,
-      endTime: endDate,
+      startTime: this.startDate,
+      endTime: this.endDate,
     }
-    this.transactionalService.createTransactional(transactional, this.token).subscribe(rs => {
+    this.transactionalService.createTransactional(transactional).subscribe(rs => {
       this.transactional = rs
       this.notificationService
-        .createNotification(this.idHouse, this.idUserLogin, ActionNotification.createTransactional, this.token, 0)
+        .createNotification(this.idHouse, this.idUserLogin, ActionNotification.createTransactional, 0)
         .subscribe()
       setTimeout(() => {
         this.router.navigate(['/detailTransactional', this.transactional?.id]).then()
       }, 800);
+      // Giữ nút khóa cho tới khi chuyển trang để không đặt thuê trùng
       getSnackbar()
-      this.loading = false;
     }, error => {
-      this.messageError = error.error.message
+      this.messageError = error?.error?.message ?? "Đặt thuê thất bại, vui lòng thử lại"
       this.loading = false;
     })
   }

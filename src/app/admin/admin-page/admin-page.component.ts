@@ -14,14 +14,12 @@ import {environment} from "../../../environments/environment";
 export class AdminPageComponent implements OnInit {
 
   title = "Quản lý"
-  token?: any
   idUserLogin?: any
   users?: User[]
   selectedUserId: any
   reports?: Report[]
   isUserList = false
   isReportList = false
-  checkLength = false;
   message = messageSuccess
 
   searchForm: FormGroup = this.formBuilder.group({
@@ -31,7 +29,6 @@ export class AdminPageComponent implements OnInit {
   constructor(private adminService: AdminService,
               private formBuilder: FormBuilder) {
     this.idUserLogin = localStorage.getItem("idUser")
-    this.token = localStorage.getItem("token")
     environment.previousUrl = window.location.pathname;
   }
 
@@ -39,10 +36,6 @@ export class AdminPageComponent implements OnInit {
     this.isUserList = true;
     this.isReportList = false;
     this.getAllUser();
-  }
-
-  handlerSpace(arr: Object []) {
-    this.checkLength = arr.length > 0 && arr.length < 3;
   }
 
   actionUser(action: any, idUser: any) {
@@ -53,22 +46,16 @@ export class AdminPageComponent implements OnInit {
   }
 
   getAllUser() {
-    this.checkLength = false;
     let value = this.searchForm.value.searchText
     this.adminService.getAllUser(this.idUserLogin, value).subscribe(rs => {
       this.users = rs;
-      this.handlerSpace(this.users)
     })
   }
 
   getAllRepost() {
-    this.checkLength = false;
     let value = this.searchForm.value.searchText
-    this.adminService.getAllRepost(this.idUserLogin, this.token, value).subscribe(rs => {
+    this.adminService.getAllRepost(this.idUserLogin, value).subscribe(rs => {
       this.reports = rs
-      if (this.reports != null) {
-        this.handlerSpace(this.reports)
-      }
     })
   }
 

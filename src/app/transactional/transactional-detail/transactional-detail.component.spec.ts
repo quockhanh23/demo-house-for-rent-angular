@@ -1,6 +1,7 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {TransactionalDetailComponent} from './transactional-detail.component';
+import {componentTestConfig} from '../../../testing/component-testing';
 
 describe('TransactionalDetailComponent', () => {
   let component: TransactionalDetailComponent;
@@ -8,6 +9,7 @@ describe('TransactionalDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      ...componentTestConfig,
       declarations: [ TransactionalDetailComponent ]
     })
     .compileComponents();

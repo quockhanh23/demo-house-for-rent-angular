@@ -1,0 +1,9 @@
+<div class="pager">
+  <span class="pager-text">Trang {{page + 1}}/{{totalPages || 1}}<ng-container *ngIf="summary"> · {{summary}}</ng-container></span>
+  <div>
+    <button type="button" class="pg-btn" title="Trang trước" [disabled]="page <= 0"
+            (click)="pageChange.emit(page - 1)"><span class="material-icons">chevron_left</span></button>
+    <button type="button" class="pg-btn" title="Trang sau" [disabled]="page + 1 >= (totalPages || 1)"
+            (click)="pageChange.emit(page + 1)"><span class="material-icons">chevron_right</span></button>
+  </div>
+</div>
