@@ -7,6 +7,7 @@ export interface Transactional {
   endTime?: string
   status?: string
   fullNameUserGuest?: string
+  monthlyPrice?: number
   totalAmountExpected?: string
   totalAmountActual?: string
   totalDay?: string

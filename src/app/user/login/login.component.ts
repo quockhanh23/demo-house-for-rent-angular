@@ -4,7 +4,7 @@ import {JwtResponse} from "../../model/jwt-response";
 import {FormBuilder, FormControl, FormGroup} from "@angular/forms";
 import {AuthService} from "../../service/auth.service";
 import {Router} from "@angular/router";
-import {getSnackbar} from "../../app.component";
+import {getErrorMessage, getSnackbar} from "../../app.component";
 
 @Component({
   selector: 'app-login',
@@ -33,6 +33,7 @@ export class LoginComponent implements OnInit {
   }
 
   login() {
+    if (this.loading) return
     this.messageError = undefined;
     this.loading = true;
     let loginRequest = {
@@ -48,7 +49,7 @@ export class LoginComponent implements OnInit {
       getSnackbar()
       this.loading = false;
     }, error => {
-      this.messageError = error.error.message;
+      this.messageError = getErrorMessage(error, "Đăng nhập thất bại, vui lòng kiểm tra tên đăng nhập và mật khẩu");
       this.loading = false;
     })
   }

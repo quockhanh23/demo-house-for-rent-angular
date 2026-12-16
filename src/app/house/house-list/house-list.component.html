@@ -30,6 +30,11 @@
   </div>
   <div class="row">
     <div class="col-9">
+      <div class="alert alert-danger d-flex align-items-center justify-content-between" role="alert" *ngIf="messageErrorLoad">
+        {{messageErrorLoad}}
+        <button type="button" class="btn btn-outline-secondary btn-sm-detail" (click)="reload()">Thử lại</button>
+      </div>
+
       <div class="list-head" *ngIf="page?.page?.totalElements">
         <b>{{page?.page?.totalElements}}</b> nhà cho thuê
         <span *ngIf="districtFilter"> tại <b>{{districtFilter}}</b></span>
@@ -79,9 +84,9 @@
         <h6>Cho thuê nhà riêng tại</h6>
         <div class="chip-wrap">
           <span *ngFor="let address of countAddress" class="cursorTag chip-link"
-                [class.active]="districtFilter == address?.district"
-                (click)="searchByDistrict(0, 10, address?.district)">
-            {{address?.district}} <b>{{address?.numberCount}}</b>
+                [class.active]="districtFilter == address.district && provinceFilter == address.province"
+                (click)="searchByDistrict(0, 10, address)">
+            {{districtLabel(address)}} <b>{{address?.numberCount}}</b>
           </span>
         </div>
       </div>

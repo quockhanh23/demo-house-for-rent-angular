@@ -12,7 +12,7 @@
         <span class="hint">Tối đa 500 kí tự</span>
       </div>
       <div *ngIf="messageError != null" class="alert alert-danger" role="alert">{{messageError}}</div>
-      <button (click)="createReport()" type="button" class="btn btn-danger">
+      <button (click)="createReport()" [disabled]="submitting" type="button" class="btn btn-danger">
         <span class="material-icons" style="font-size: 18px; margin-right: 4px">flag</span>Gửi báo cáo
       </button>
     </div>

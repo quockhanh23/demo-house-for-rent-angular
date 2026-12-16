@@ -7,7 +7,7 @@ import {LocationDTO} from "../../model/location-dto";
 import {AddressService} from "../../service/address.service";
 import {House} from "../../model/house";
 import {Router} from "@angular/router";
-import {getSnackbar, whitespaceValidator} from "../../app.component";
+import {getErrorMessage, getSnackbar, whitespaceValidator} from "../../app.component";
 import {UploadImageService} from "../../service/upload-image.service";
 import {Subscription} from "rxjs";
 
@@ -167,7 +167,7 @@ export class HouseCreateComponent implements OnInit {
       getSnackbar()
     }, error => {
       this.submitting = false
-      this.messageError = error?.error?.message ?? "Đăng tin thất bại, vui lòng thử lại"
+      this.messageError = getErrorMessage(error, "Đăng tin thất bại, vui lòng thử lại")
     })
   }
 

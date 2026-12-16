@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ReportService} from "../../service/report.service";
 import {ActivatedRoute, Router} from "@angular/router";
-import {messageSuccess} from "../../app.component";
+import {getErrorMessage, messageSuccess} from "../../app.component";
 
 @Component({
   selector: 'app-report-create',
@@ -14,6 +14,7 @@ export class ReportCreateComponent implements OnInit {
   idHouse?: any
   messageError?: any
   content = ""
+  submitting = false
   message = messageSuccess
   title = "Tạo mới báo cáo vi phạm"
 
@@ -30,6 +31,7 @@ export class ReportCreateComponent implements OnInit {
   }
 
   createReport() {
+    if (this.submitting) return
     this.messageError = undefined
     if (this.idUserLogin == null) {
       this.messageError = "Bạn cần đăng nhập để báo cáo"
@@ -50,10 +52,12 @@ export class ReportCreateComponent implements OnInit {
       content: content,
     }
     // Backend /createReport đã tự tạo thông báo cho chủ nhà, không gọi createNotification ở đây để tránh trùng
+    this.submitting = true
     this.reportService.createReport(report).subscribe(() => {
       this.router.navigate(['/detailHouse', this.idHouse]).then()
     }, errorObject => {
-      this.messageError = errorObject?.error?.message ?? "Gửi báo cáo thất bại, vui lòng thử lại"
+      this.submitting = false
+      this.messageError = getErrorMessage(errorObject, "Gửi báo cáo thất bại, vui lòng thử lại")
     })
   }
 }

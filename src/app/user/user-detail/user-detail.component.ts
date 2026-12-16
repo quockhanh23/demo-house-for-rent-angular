@@ -106,6 +106,11 @@ export class UserDetailComponent implements OnInit {
       this.messageErrorChangePassword = "Vui lòng điền đầy đủ mật khẩu hiện tại, mật khẩu mới và xác nhận"
       return
     }
+    const newPassword: string = this.changePasswordForm.value.newPassword
+    if (newPassword.length < 6 || newPassword.length > 32) {
+      this.messageErrorChangePassword = "Mật khẩu mới phải từ 6 đến 32 kí tự"
+      return
+    }
     if (this.changePasswordForm.value.newPassword !== this.changePasswordForm.value.confirmNewPassword) {
       this.messageErrorChangePassword = "Xác nhận mật khẩu mới không khớp"
       return

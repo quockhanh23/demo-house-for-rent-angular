@@ -44,7 +44,7 @@
           </label>
         </div>
         <div *ngIf="messageError != null" class="alert alert-danger" role="alert">{{messageError}}</div>
-        <button class="btn btn-primary btn-block-i" type="submit">Đăng ký</button>
+        <button class="btn btn-primary btn-block-i" type="submit" [disabled]="submitting">Đăng ký</button>
       </form>
       <p class="panel-sub text-center" style="margin: 18px 0 0">Đã có tài khoản?
         <a routerLink="/login" style="font-weight: 600">Đăng nhập</a></p>

@@ -32,6 +32,12 @@ export function getSnackbar() {
   }, 3000);
 }
 
+/** Câu báo lỗi cho người dùng: mất kết nối, thông báo từ backend, hoặc câu dự phòng. */
+export function getErrorMessage(error: any, fallback: string): string {
+  if (error?.status === 0) return "Không kết nối được tới máy chủ, vui lòng thử lại"
+  return error?.error?.message ?? fallback
+}
+
 export function whitespaceValidator(): ValidatorFn {
   return (control: AbstractControl): ValidationErrors | null => {
     // form.reset() đặt giá trị về null: coi như rỗng thay vì ném TypeError

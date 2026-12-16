@@ -3,7 +3,7 @@ import {TransactionalService} from "../../service/transactional.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import {Transactional} from "../../model/transactional";
 import {NotificationService} from "../../service/notification.service";
-import {ActionNotification, getSnackbar, messageSuccess} from "../../app.component";
+import {ActionNotification, getErrorMessage, getSnackbar, messageSuccess} from "../../app.component";
 import {HouseService} from "../../service/house.service";
 import {House} from "../../model/house";
 
@@ -67,13 +67,13 @@ export class TransactionalCreateComponent implements OnInit {
       // Giữ nút khóa cho tới khi chuyển trang để không đặt thuê trùng
       getSnackbar()
     }, error => {
-      this.messageError = error?.error?.message ?? "Đặt thuê thất bại, vui lòng thử lại"
+      this.messageError = getErrorMessage(error, "Đặt thuê thất bại, vui lòng thử lại")
       this.loading = false;
     })
   }
 
   getAllHouseByDistrict(district: string) {
-    this.houseService.getAllHouseByDistrict(district).subscribe(rs => {
+    this.houseService.getAllHouseByDistrict(district, this.houseDetail?.province).subscribe(rs => {
       this.houses = rs
       const shuffled = [...this.houses].sort(() => 0.5 - Math.random());
       this.houses = shuffled.slice(0, 2);

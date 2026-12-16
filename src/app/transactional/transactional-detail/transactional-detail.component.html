@@ -2,7 +2,13 @@
 <div class="container plain">
   <a class="back-link" [routerLink]="['/detailHouse', house?.id]"><span class="material-icons">arrow_back</span>Quay lại trang nhà</a>
 
-  <div class="row">
+  <div class="panel empty-state" id="loadError" *ngIf="messageErrorLoad">
+    <span class="material-icons">error_outline</span>
+    <p>{{messageErrorLoad}}</p>
+    <button type="button" class="btn btn-primary" [routerLink]="['/']">Về trang chủ</button>
+  </div>
+
+  <div class="row" *ngIf="!messageErrorLoad">
     <div class="col-7">
       <div class="panel" style="padding: 0; overflow: hidden">
         <img src="{{house?.image}}" alt="" style="display: block; width: 100%; height: 300px; object-fit: cover">
@@ -23,7 +29,7 @@
           <b>{{transactional?.startTime | date: 'dd/MM/yyyy'}} - {{transactional?.endTime | date: 'dd/MM/yyyy'}}
             ({{transactional?.totalDay}} ngày)</b></div>
         <div class="info-row"><span><span class="material-icons">sell</span>Giá thuê</span>
-          <b>{{house?.price}} đ/tháng <span class="panel-sub" style="font-weight: 400">(tính theo ngày = giá tháng / 30)</span></b></div>
+          <b>{{transactional?.monthlyPrice != null ? (transactional?.monthlyPrice | number) : house?.price}} đ/tháng <span class="panel-sub" style="font-weight: 400">(tính theo ngày = giá tháng / 30)</span></b></div>
         <div class="info-row"><span><span class="material-icons">payments</span>Tổng tiền thuê</span>
           <b class="price-text" style="font-size: 18px">
             {{transactional?.status == 'COMPLETED' ? transactional?.totalAmountActual : transactional?.totalAmountExpected}} đ
@@ -33,14 +39,14 @@
 
         <!-- Hành động của chủ nhà -->
         <div class="form-actions" *ngIf="house?.idUser == idUserLogin && transactional?.status == 'PROCESSING'">
-          <button (click)="updateTransactional()" type="button" class="btn btn-primary">Xác nhận cho thuê</button>
-          <button (click)="hostCancel()" type="button" class="btn btn-outline-danger" style="margin-left: 10px">Hủy cho thuê</button>
+          <button (click)="updateTransactional()" [disabled]="processing" type="button" class="btn btn-primary">Xác nhận cho thuê</button>
+          <button (click)="hostCancel()" [disabled]="processing" type="button" class="btn btn-outline-danger" style="margin-left: 10px">Hủy cho thuê</button>
         </div>
         <!-- Hành động của khách -->
         <div class="form-actions" *ngIf="transactional?.idUserGuest == idUserLogin">
-          <button *ngIf="transactional?.status == 'CONFIRM'" type="button" class="btn btn-primary" (click)="checkIn()">Check in</button>
-          <button *ngIf="transactional?.status == 'RENTED'" type="button" class="btn btn-primary" (click)="checkOut()">Check out</button>
-          <button *ngIf="isCancel" type="button" class="btn btn-outline-danger" style="margin-left: 10px" (click)="cancelRental()">Hủy thuê</button>
+          <button *ngIf="transactional?.status == 'CONFIRM'" type="button" class="btn btn-primary" (click)="checkIn()" [disabled]="processing">Check in</button>
+          <button *ngIf="transactional?.status == 'RENTED'" type="button" class="btn btn-primary" (click)="checkOut()" [disabled]="processing">Check out</button>
+          <button *ngIf="isCancel" type="button" class="btn btn-outline-danger" style="margin-left: 10px" (click)="cancelRental()" [disabled]="processing">Hủy thuê</button>
         </div>
       </div>
     </div>

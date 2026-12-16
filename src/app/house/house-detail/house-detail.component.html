@@ -2,7 +2,13 @@
 <div class="container plain">
   <a class="back-link" routerLink="{{urlNextPage}}"><span class="material-icons">arrow_back</span>Quay lại</a>
 
-  <div class="row">
+  <div class="panel empty-state" id="loadError" *ngIf="messageErrorLoad">
+    <span class="material-icons">error_outline</span>
+    <p>{{messageErrorLoad}}</p>
+    <button type="button" class="btn btn-primary" [routerLink]="['/']">Về trang chủ</button>
+  </div>
+
+  <div class="row" *ngIf="!messageErrorLoad">
     <!-- ===== Cột trái: thông tin nhà ===== -->
     <div class="col-8">
       <img class="hero-img" alt="{{houseDetail?.title}}" src="{{houseDetail?.image}}">
@@ -85,7 +91,7 @@
         </div>
         <div class="d-flex align-items-start">
           <textarea placeholder="Viết bình luận của bạn..." id="content" [(ngModel)]="commentContent" class="form-control" rows="3"></textarea>
-          <button (click)="createComment()" type="button" class="btn btn-primary" style="margin-left: 12px">Gửi</button>
+          <button (click)="createComment()" [disabled]="sendingComment" type="button" class="btn btn-primary" style="margin-left: 12px">Gửi</button>
         </div>
         <div id="commentError" *ngIf="messageErrorComment" class="alert alert-danger" role="alert"
              style="margin: 10px 0 0">{{messageErrorComment}}</div>

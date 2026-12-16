@@ -7,7 +7,7 @@ import {House} from "../../model/house";
 import {UserService} from "../../service/user.service";
 import {User} from "../../model/user";
 import {NotificationService} from "../../service/notification.service";
-import {ActionNotification, getSnackbar} from "../../app.component";
+import {ActionNotification, getErrorMessage, getSnackbar} from "../../app.component";
 
 @Component({
   selector: 'app-transactional-detail',
@@ -22,6 +22,9 @@ export class TransactionalDetailComponent implements OnInit {
   house?: House
   user?: User
   messageError?: string
+  messageErrorLoad?: string
+  // Khóa các nút từ lúc bấm cho tới khi trạng thái mới của đơn được tải xong
+  processing = false
   message = "Bạn đã hủy thuê nhà thành công!"
   title = "Chi tiết đơn đăng ký thuê nhà"
   isCancel = true;
@@ -44,6 +47,7 @@ export class TransactionalDetailComponent implements OnInit {
   getDetailTransactional() {
     this.transactionalService.getDetailTransactional(this.idTransactional).subscribe(rs => {
       this.transactional = rs;
+      this.processing = false
       if (this.transactional != null) {
         this.transactional.totalAmountActual = Number(this.transactional?.totalAmountActual).toLocaleString('en-US');
         this.transactional.totalAmountExpected = Number(this.transactional?.totalAmountExpected).toLocaleString('en-US');
@@ -51,18 +55,21 @@ export class TransactionalDetailComponent implements OnInit {
       this.getDetailHouse(this.transactional?.idHouse);
       this.getDetailUser(this.transactional?.idUserHost);
       this.checkCancelRental();
+    }, error => {
+      this.processing = false
+      this.messageErrorLoad = getErrorMessage({status: error?.status}, "Đơn thuê này không tồn tại hoặc không tải được thông tin")
     })
   }
 
   updateTransactional() {
-    this.messageError = undefined
+    if (!this.startProcessing()) return
     this.transactionalService.updateTransactional(this.idTransactional, "CONFIRM").subscribe(() => {
       this.getDetailTransactional();
     }, error => this.showError(error))
   }
 
   hostCancel() {
-    this.messageError = undefined
+    if (!this.startProcessing()) return
     this.transactionalService.updateTransactional(this.idTransactional, "CANCELED").subscribe(rs => {
       this.notificationService
         .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, rs?.idUserGuest)
@@ -71,8 +78,16 @@ export class TransactionalDetailComponent implements OnInit {
     }, error => this.showError(error))
   }
 
+  private startProcessing(): boolean {
+    if (this.processing) return false
+    this.processing = true
+    this.messageError = undefined
+    return true
+  }
+
   private showError(error: any) {
-    this.messageError = error?.error?.message ?? "Có lỗi xảy ra, vui lòng thử lại"
+    this.processing = false
+    this.messageError = getErrorMessage(error, "Có lỗi xảy ra, vui lòng thử lại")
   }
 
   getDetailHouse(idHouse: any) {
@@ -89,26 +104,25 @@ export class TransactionalDetailComponent implements OnInit {
   }
 
   cancelRental() {
+    if (!this.startProcessing()) return
     this.transactionalService.cancelRental(this.idTransactional, this.idUserLogin).subscribe(() => {
       this.notificationService
         .createNotification(this.house?.id, this.idUserLogin, ActionNotification.cancelRental, 0)
         .subscribe()
       getSnackbar()
       this.getDetailTransactional();
-    }, error => {
-      this.messageError = error.error.message
-    })
+    }, error => this.showError(error))
   }
 
   checkIn() {
-    this.messageError = undefined
+    if (!this.startProcessing()) return
     this.transactionalService.checkIn(this.idTransactional, this.idUserLogin).subscribe(() => {
       this.getDetailTransactional();
     }, error => this.showError(error))
   }
 
   checkOut() {
-    this.messageError = undefined
+    if (!this.startProcessing()) return
     this.transactionalService.updateTransactional(this.idTransactional, "COMPLETED")
       .subscribe(() => {
         this.getDetailTransactional();

@@ -5,7 +5,7 @@ import {CategoriesService} from "../../service/categories.service";
 import {Category} from "../../model/category";
 import {FormBuilder, FormControl, FormGroup} from "@angular/forms";
 import {House} from "../../model/house";
-import {getSnackbar, messageSuccess} from "../../app.component";
+import {getErrorMessage, getSnackbar, messageSuccess} from "../../app.component";
 
 @Component({
   selector: 'app-house-update',
@@ -18,6 +18,7 @@ export class HouseUpdateComponent implements OnInit {
   idUser?: any
   house?: House
   messageError?: string
+  submitting = false
   message = messageSuccess
   title = "Cập nhật lại tin cho thuê nhà"
   houseForm: FormGroup = this.formBuilder.group({
@@ -80,6 +81,7 @@ export class HouseUpdateComponent implements OnInit {
   }
 
   updateHouse() {
+    if (this.submitting) return
     this.messageError = undefined
     if (this.house && this.houseForm?.value) {
       this.house.title = this.houseForm.value.title;
@@ -92,11 +94,14 @@ export class HouseUpdateComponent implements OnInit {
       this.house.categoryId = this.houseForm.value.categoryId
       this.house.withGarden = this.houseForm.value.withGarden
     }
+    this.submitting = true
     // @ts-ignore
     this.houseService.updateHouse(this.house, this.house?.id).subscribe(() => {
+      this.submitting = false
       getSnackbar()
     }, error => {
-      this.messageError = error?.error?.message ?? "Cập nhật thất bại, vui lòng thử lại"
+      this.submitting = false
+      this.messageError = getErrorMessage(error, "Cập nhật thất bại, vui lòng thử lại")
     })
   }
 }

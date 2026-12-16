@@ -3,7 +3,7 @@ import {FormBuilder, FormControl, FormGroup, Validators} from "@angular/forms";
 import {UserService} from "../../service/user.service";
 import {Router} from "@angular/router";
 import {User} from "../../model/user";
-import {whitespaceValidator} from "../../app.component";
+import {getErrorMessage, whitespaceValidator} from "../../app.component";
 
 @Component({
   selector: 'app-register',
@@ -15,6 +15,7 @@ export class RegisterComponent implements OnInit {
   title = "Đăng Ký"
   user?: User
   messageError?: string
+  submitting = false
   userForm: FormGroup = this.formBuilder.group({
     username: new FormControl('', [Validators.required, whitespaceValidator()]),
     fullName: new FormControl('', [Validators.required, whitespaceValidator()]),
@@ -33,6 +34,7 @@ export class RegisterComponent implements OnInit {
   }
 
   register() {
+    if (this.submitting) return
     this.messageError = undefined
     if (this.userForm.invalid) {
       this.messageError = "Vui lòng điền đầy đủ tên đăng nhập, họ tên, mật khẩu và xác nhận mật khẩu"
@@ -55,11 +57,13 @@ export class RegisterComponent implements OnInit {
       phone: this.userForm.value.phone,
       email: this.userForm.value.email,
     }
+    this.submitting = true
     this.userService.register(user).subscribe(rs => {
       this.router.navigate(['/login']).then()
       this.user = rs;
     }, error => {
-      this.messageError = error?.error?.message ?? "Đăng ký thất bại, vui lòng thử lại"
+      this.submitting = false
+      this.messageError = getErrorMessage(error, "Đăng ký thất bại, vui lòng thử lại")
     })
   }
 }

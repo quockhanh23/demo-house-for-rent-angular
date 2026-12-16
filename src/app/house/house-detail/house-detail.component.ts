@@ -12,7 +12,7 @@ import {CommentService} from "../../service/comment.service";
 import {PageComment} from "../../model/page-comment";
 import {Comment} from "../../model/comment";
 import {NotificationService} from "../../service/notification.service";
-import {ActionNotification, getPreviousUrl} from "../../app.component";
+import {ActionNotification, getErrorMessage, getPreviousUrl} from "../../app.component";
 import {ReportService} from "../../service/report.service";
 import {Subject, Subscription, takeUntil} from "rxjs";
 
@@ -37,6 +37,8 @@ export class HouseDetailComponent implements OnInit {
   countReport?: any
   messageErrorComment?: string
   commentContent = ""
+  sendingComment = false
+  messageErrorLoad?: string
   urlZalo?: any
   urlPhone?: any
   urlNextPage = ""
@@ -67,6 +69,7 @@ export class HouseDetailComponent implements OnInit {
   getDetailHouse() {
     this.activatedRoute.paramMap.subscribe(rs => {
       this.houseChange$.next()
+      this.messageErrorLoad = undefined
       this.idHouse = rs.get('id')
       // Chuyển sang nhà khác trong cùng component (vd bấm "nhà cùng khu vực"): làm mới số báo cáo và vị trí phân trang
       this.resetPaging()
@@ -87,6 +90,8 @@ export class HouseDetailComponent implements OnInit {
         })
         this.getAllTransactionalPageByHouseId(0, 10)
         this.getAllCommentByHouseId(0, 10)
+      }, error => {
+        this.messageErrorLoad = getErrorMessage({status: error?.status}, "Nhà này không tồn tại hoặc không tải được thông tin")
       })
     })
   }
@@ -97,13 +102,13 @@ export class HouseDetailComponent implements OnInit {
   }
 
   getAllHouseByDistrict(address: string) {
-    this.houseService.getAllHouseByDistrict(address).pipe(takeUntil(this.houseChange$)).subscribe(rs => {
+    this.houseService.getAllHouseByDistrict(address, this.houseDetail?.province).pipe(takeUntil(this.houseChange$)).subscribe(rs => {
       this.houses = rs
     })
   }
 
   getAllHouseBySameAddress(address: string) {
-    this.houseService.getAllWardByDistrictAndCount(address).pipe(takeUntil(this.houseChange$)).subscribe(rs => {
+    this.houseService.getAllWardByDistrictAndCount(address, this.houseDetail?.province).pipe(takeUntil(this.houseChange$)).subscribe(rs => {
       this.housesSameAddress = rs
     })
   }
@@ -131,6 +136,7 @@ export class HouseDetailComponent implements OnInit {
   }
 
   createComment() {
+    if (this.sendingComment) return
     this.messageErrorComment = undefined
     if (this.idUser == null) {
       this.messageErrorComment = "Bạn cần đăng nhập để bình luận"
@@ -146,7 +152,9 @@ export class HouseDetailComponent implements OnInit {
       idHouse: this.idHouse,
       content: content
     }
+    this.sendingComment = true
     this.commentService.createComment(comment).subscribe(() => {
+      this.sendingComment = false
       this.commentContent = ""
       // Bình luận mới ở trang 1
       this.goToCommentPage(0)
@@ -155,7 +163,8 @@ export class HouseDetailComponent implements OnInit {
         .subscribe(() => {
         })
     }, error => {
-      this.messageErrorComment = error?.error?.message ?? "Gửi bình luận thất bại, vui lòng thử lại"
+      this.sendingComment = false
+      this.messageErrorComment = getErrorMessage(error, "Gửi bình luận thất bại, vui lòng thử lại")
     })
   }
 

@@ -25,12 +25,12 @@ export class HouseService {
     return this.http.get<Page>(API_URL + `/getAllHouseOfUser?page=${page}&size=${size}&idUser=${idUser}`)
   }
 
-  getAllHousePageByDistrict(page: any, size: any, searchText: string): Observable<Page> {
-    return this.http.get<Page>(API_URL + `/getAllHousePageByDistrict?page=${page}&size=${size}&searchText=${encodeURIComponent(searchText ?? "")}`)
+  getAllHousePageByDistrict(page: any, size: any, searchText: string, province?: string): Observable<Page> {
+    return this.http.get<Page>(API_URL + `/getAllHousePageByDistrict?page=${page}&size=${size}&searchText=${encodeURIComponent(searchText ?? "")}&province=${encodeURIComponent(province ?? "")}`)
   }
 
-  getAllWardByDistrictAndCount(address: string): Observable<CountAddress[]> {
-    return this.http.get<CountAddress[]>(API_URL + `/getAllWardByDistrictAndCount?address=${encodeURIComponent(address ?? "")}`,)
+  getAllWardByDistrictAndCount(address: string, province?: string): Observable<CountAddress[]> {
+    return this.http.get<CountAddress[]>(API_URL + `/getAllWardByDistrictAndCount?address=${encodeURIComponent(address ?? "")}&province=${encodeURIComponent(province ?? "")}`,)
   }
 
   getAllDistrictAndCount(): Observable<CountAddress[]> {
@@ -45,8 +45,8 @@ export class HouseService {
     return this.http.get<House>(API_URL + `/getDetailHouse?idHouse=${idHouse}`,)
   }
 
-  getAllHouseByDistrict(district: any): Observable<House[]> {
-    return this.http.get<House[]>(API_URL + `/getAllHouseByDistrict?district=${encodeURIComponent(district ?? "")}`, {})
+  getAllHouseByDistrict(district: any, province?: string): Observable<House[]> {
+    return this.http.get<House[]>(API_URL + `/getAllHouseByDistrict?district=${encodeURIComponent(district ?? "")}&province=${encodeURIComponent(province ?? "")}`, {})
   }
 
   createHouse(house: House): Observable<any> {
