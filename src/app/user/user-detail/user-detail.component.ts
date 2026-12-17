@@ -49,8 +49,6 @@ export class UserDetailComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Component được tái sử dụng khi chuyển /detailUser/A -> /detailUser/B (vd bấm tên mình trên header
-    // khi đang xem trang người khác): phải tải lại dữ liệu và reset form mỗi lần :id đổi
     this.activatedRoute.paramMap.subscribe(rs => {
       this.idUser = rs.get('id') ?? this.idUserLogin
       this.resetState()
@@ -87,7 +85,6 @@ export class UserDetailComponent implements OnInit {
   getDetailUser(idUser: any) {
     this.messageError = undefined
     this.userService.getDetailUser(idUser).subscribe(rs => {
-      // Bỏ qua phản hồi trễ của lần tải trước nếu người dùng đã chuyển sang trang khác
       if (String(idUser) !== String(this.idUser)) return
       this.user = rs
       this.userUpdateForm.patchValue({
@@ -132,7 +129,6 @@ export class UserDetailComponent implements OnInit {
 
   updateUser() {
     this.messageErrorUpdateUser = undefined
-    // Chỉ sửa được hồ sơ của chính mình và chỉ khi form đang hiển thị đúng dữ liệu của mình
     if (!this.isOwnProfile()) {
       this.messageErrorUpdateUser = "Bạn chỉ có thể sửa thông tin của chính mình"
       return
